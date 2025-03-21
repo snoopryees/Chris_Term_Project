@@ -1,0 +1,321 @@
+import random
+
+
+def make_board(rows, columns):
+    """
+    Create a game board.
+
+    Creates a game board represented as a dictionary with randomly assigned rooms.
+
+    :param rows: The number of rows in the game board.
+    :precondition: rows must be a positive integer greater than 0.
+    :param columns: The number of columns in the game board.
+    :precondition: columns must be a positive integer greater than 0.
+    :postcondition: The function returns a dictionary representing the game board, where keys are
+    tuples of (row, column) indices and values are randomly chosen room types.
+    :return: A dictionary representing the game board.
+    """
+
+    emptydict = {}
+    roomlist = ["Empty Room", "Sleepy Room", "Grassland Room"]
+    for index in range(rows):
+        for windex in range(columns):
+            emptydict[(index, windex)] = random.choice(roomlist)
+    return emptydict
+
+
+def make_character():
+    """
+    Create a character dictionary.
+
+    A function that generates a dictionary representing a character with default attributes:
+    - X-coordinate: 0
+    - Y-coordinate: 0
+    - Current HP: 5
+
+    :postcondition: The function returns a dictionary representing the character with default attributes.
+    :return: A dictionary representing the character.
+
+    >>> make_character()
+    {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 5}
+    """
+    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 5}
+    return characterdict
+
+
+def describe_current_location(board, character):
+    """
+    Describe the current location of the character.
+
+    Function that prints a description of the character's current location on the game board,
+    including the room type and coordinates.
+
+    :param board: A dictionary representing the game board, where keys are tuples of (row, column) indices and values
+    are room types
+    :precondition: board must be a dictionary with valid (row, column) keys and room type values
+    :param character: A dictionary representing the character, containing "X-coordinate" and "Y-coordinate" keys
+    :precondition: character must be a dictionary with "X-coordinate" and "Y-coordinate" keys
+    :postcondition: The function prints a description of the character's current location.
+    :return: None
+
+    >>> boardtest = {(0, 0): "Grassland Room", (0, 1): "Sleepy Room", (1, 0): "Empty Room", (1, 1): "Grassland Room"}
+    >>> charactertest = {"X-coordinate": 0, "Y-coordinate": 0}
+    >>> describe_current_location(boardtest, charactertest)
+    You are in 'Grassland Room' and your coordinates are (0, and 0)
+    """
+    roomlocation = board[character["X-coordinate"], character["Y-coordinate"]]
+    print(f"You are in '{roomlocation}' and your coordinates are ({character["X-coordinate"]}, "
+          f"and {character["Y-coordinate"]})")
+
+
+def getuserchoice():
+    """
+    Retrieve user choice
+
+    Function that retrieves the users input of cardinal directions represented with only the first letter in lowercase form
+
+    :postcondition: The function either returns a choice or prints a message that informs the user that they did not
+    enter a valid direction
+    :return: User inputted direction if input is 1 of the 4 cardinal directions if not, return None
+    """
+    directions = ["n", "s", "e", "w"]
+    choice = input(
+        "\nWhat direction would you like to go?\nYou can go North (N), South (S), East (E), or West (W) : \n").strip().lower()
+    if choice in directions:
+        return choice
+    else:
+        print("You did not enter a valid direction.")
+
+
+def validatemove(board, character, direction):
+    """
+    Checks if direction is valid
+
+    Function that validates if the given direction will not get the character to move out of the board
+
+    :param board: A dictionary representing the game board, where keys are tuples of (row, column) indices and values
+    are room types
+    :precondition: board must be a dictionary with valid (row, column) keys and room type values
+    :param character: A dictionary representing the character, containing "X-coordinate" and "Y-coordinate" keys
+    :precondition: character must be a dictionary with "X-coordinate" and "Y-coordinate" keys
+    :param direction: A string representing the users desired direction of movement
+    :precondition: string must be one of the cardinal directions represented with only the first letter in lowercase form
+    :postcondition: The function determines if the move is valid without modifying the character or board.
+    :return: True if the move is valid (within bounds), False otherwise.
+
+    >>> boardtest = {(0, 0): "Grassland Room", (0, 1): "Sleepy Room", (1, 0): "Empty Room", (1, 1): "Grassland Room"}
+    >>> charactertest = {"X-coordinate": 0, "Y-coordinate": 0}
+    >>> validatemove(boardtest, charactertest, "n")
+    True
+    >>> validatemove(boardtest, charactertest, "s")
+    False
+    >>> validatemove(boardtest, charactertest, "e")
+    True
+    >>> validatemove(boardtest, charactertest, "w")
+    False
+    """
+    if direction == "n":
+        newcoord = (character["X-coordinate"], character["Y-coordinate"] + 1)
+        if newcoord < (0, 0) or newcoord not in board.keys():
+            return False
+
+    elif direction == "s":
+        newcoord = (character["X-coordinate"], character["Y-coordinate"] - 1)
+        if newcoord < (0, 0) or newcoord not in board.keys():
+            return False
+
+    elif direction == "e":
+        newcoord = (character["X-coordinate"] + 1, character["Y-coordinate"])
+        if newcoord < (0, 0) or newcoord not in board.keys():
+            return False
+
+    elif direction == "w":
+        newcoord = (character["X-coordinate"] - 1, character["Y-coordinate"])
+        if newcoord < (0, 0) or newcoord not in board.keys():
+            return False
+
+    return True
+
+
+def move_character(character, direction):
+    """
+    Move the character in the specified direction.
+
+    This function updates the character's coordinates based on the given direction.
+    The character's "X-coordinate" and "Y-coordinate" are modified accordingly.
+
+    :param character: A dictionary representing the character, containing "X-coordinate" and "Y-coordinate" keys.
+    :precondition: character must be a dictionary with "X-coordinate" and "Y-coordinate" keys.
+    :param direction: A string representing the user's desired direction of movement.
+    :precondition: direction must be one of the cardinal directions represented with only the first letter in lowercase
+                  form (e.g., "n", "s", "e", "w").
+    :postcondition: The character's coordinates are updated based on the direction.
+    :return: The updated character dictionary.
+
+    >>> charactertest = {"X-coordinate": 0, "Y-coordinate": 0}
+    >>> move_character(charactertest, "n")
+    {'X-coordinate': 0, 'Y-coordinate': 1}
+    >>> move_character(charactertest, "s")
+    {'X-coordinate': 0, 'Y-coordinate': -1}
+    >>> move_character(charactertest, "e")
+    {'X-coordinate': 1, 'Y-coordinate': 0}
+    >>> move_character(charactertest, "w")
+    {'X-coordinate': -1, 'Y-coordinate': 0}
+    """
+    directions = ["n", "s", "e", "w"]
+
+    if direction == directions[0]:
+        character["Y-coordinate"] += 1
+    elif direction == directions[1]:
+        character["Y-coordinate"] -= 1
+    elif direction == directions[2]:
+        character["X-coordinate"] += 1
+    elif direction == directions[3]:
+        character["X-coordinate"] -= 1
+
+    return character
+
+
+def check_achieved_goal(board, character):
+    """
+    Check if the character has achieved the goal.
+
+    A function that checks if the character's current coordinates match the last room in the game board,
+    indicating that the character has reached the goal.
+
+    :param board: A dictionary representing the game board, where keys are tuples of (row, column) indices and values
+                 are room types.
+    :precondition: board must be a dictionary with valid (row, column) keys and room type values.
+    :param character: A dictionary representing the character, containing "X-coordinate" and "Y-coordinate" keys.
+    :precondition: character must be a dictionary with "X-coordinate" and "Y-coordinate" keys.
+    :postcondition: The function determines if the character has reached the goal.
+    :return: True if the character has reached the goal, otherwise False.
+
+    >>> boardtest = {(0, 0): "Grassland Room", (0, 1): "Sleepy Room", (1, 0): "Empty Room", (1, 1): "Grassland Room"}
+    >>> charactertest = {"X-coordinate": 1, "Y-coordinate": 1}
+    >>> check_achieved_goal(boardtest, charactertest)
+    True
+    >>> charactertest = {"X-coordinate": 0, "Y-coordinate": 0}
+    >>> check_achieved_goal(boardtest, charactertest)
+    False
+    """
+    if (character["X-coordinate"], character["Y-coordinate"]) == list(board.keys())[-1]:
+        return True
+
+    return False
+
+
+def check_for_enemy():
+    """
+    Check if the character encounters a foe.
+
+    A function that determines if the character encounters a foe with a 25% chance.
+
+    :postcondition: The function returns True if a foe is encountered, otherwise False.
+    :return: True if a foe is encountered, otherwise False.
+    """
+    randnum = random.randint(1, 4)
+
+    if randnum == 4:
+        return True
+
+    return False
+
+
+def guessing_game(character):
+    """
+    Play a guessing game with the user.
+
+    This function prompts the user to guess a number between 1 and 5. If the guess is incorrect,
+    the character loses 1 HP. If the guess is correct, nothing happens.
+
+    :param character: A dictionary representing the character, containing "Current HP" key.
+    :precondition: character must be a dictionary with "Current HP" key.
+    :postcondition: The character's HP is updated based on the outcome of the guessing game.
+    :return: The updated character dictionary.
+    """
+    randnum = random.randint(1, 5)
+    guess = input("\nGuess a number between 1 and 5 inclusive.\n").strip()
+
+    try:
+        guess = int(guess)
+    except ValueError:
+        print('You did not enter an integer\n')
+
+    if guess != randnum:
+        print("You did not guess correctly!\n- 1 HP")
+        character["Current HP"] -= 1
+        print("Your current HP is now:", character["Current HP"])
+
+    else:
+        print("You guessed correctly!")
+
+    return character
+
+
+def isalive(character):
+    """
+    Check if the character is alive.
+
+    This function checks if the character's HP is greater than 0.
+
+    :param character: A dictionary representing the character, containing "Current HP" key.
+    :precondition: character must be a dictionary with "Current HP" key and an integer as the value.
+    :postcondition: The function determines if the character is alive.
+    :return: True if the character is alive, otherwise False.
+
+    >>> charactertest = {"Current HP": 5}
+    >>> isalive(charactertest)
+    True
+    >>> charactertest = {"Current HP": 0}
+    >>> isalive(charactertest)
+    False
+    >>> charactertest = {"Current HP": -1}
+    >>> isalive(charactertest)
+    False
+    """
+    if character["Current HP"] <= 0:
+        return False
+    return True
+
+
+def game():
+    """
+    Drives the game
+    """
+    rows = 5
+    columns = 5
+    board = make_board(rows, columns)
+    character = make_character()
+    achievedgoal = False
+    while isalive(character) and not achievedgoal:
+        describe_current_location(board, character)
+        direction = getuserchoice()
+        validmove = validatemove(board, character, direction)
+        if validmove:
+            move_character(character, direction)
+            achievedgoal = check_achieved_goal(board, character)
+            encounter = check_for_enemy()
+            if encounter:
+                guessing_game(character)
+
+        else:
+            print("\nYou Bumped into a Wall, Try again.")
+    if not isalive(character):
+        print("\nYou died, try playing again.")
+    else:
+        print("\nYou won!")
+
+
+def main():
+    """
+    Drive the program.
+    """
+    print("Welcome to Nates Simple Game")
+    userinput = input("Press ENTER to continue...\n")
+    if userinput == "":
+        game()
+
+
+if __name__ == "__main__":
+    main()
