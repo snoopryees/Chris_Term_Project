@@ -268,7 +268,6 @@ def guessing_game(character):
     choices = ['rock', 'paper', 'scissors']
     winningpairs = [('rock', 'scissors'), ('scissors', 'paper'), ('paper', 'rock')]
     enemy_choice = random.choice(choices)
-    print(enemy_choice)
     player_choice = input("\nPick either 'rock', 'paper', 'scissors'\n").strip().lower()
 
     if player_choice in choices:
