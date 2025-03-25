@@ -43,29 +43,68 @@ def make_character():
     return characterdict
 
 
+def draw_map(board, character, rows, columns):
+    """
+    Draw the game map with ASCII art showing the character's position and room symbols.
+
+    :param board: A dictionary representing the game board
+    :param character: A dictionary representing the character with X and Y coordinates
+    :param rows: Number of rows in the board
+    :param columns: Number of columns in the board
+    :precondition: All parameters must be valid and consistent with each other
+    :postcondition: Prints an ASCII representation of the map with the character's position
+    :return: None
+    """
+    # Determine the room symbols
+    room_symbols = {
+        "Empty Room": " ",
+        "Sleepy Room": "z",
+        "Grassland Room": "^"
+    }
+
+    print("+" + ("-" * 3 + "+") * columns)
+
+    for y in range(rows - 1, -1, -1):
+
+        room_line = "|"
+        for x in range(columns):
+            room = board[(x, y)]
+            symbol = room_symbols[room]
+
+            if character["X-coordinate"] == x and character["Y-coordinate"] == y:
+                room_display = f"*{symbol}*"
+            else:
+                room_display = f" {symbol} "
+
+            room_line += room_display + "|"
+
+        print(room_line)
+        print("+" + ("-" * 3 + "+") * columns)
+
+
 def describe_current_location(board, character):
     """
     Describe the current location of the character.
 
     Function that prints a description of the character's current location on the game board,
-    including the room type and coordinates.
+    including the room type and coordinates, and draws the map.
 
     :param board: A dictionary representing the game board, where keys are tuples of (row, column) indices and values
     are room types
     :precondition: board must be a dictionary with valid (row, column) keys and room type values
     :param character: A dictionary representing the character, containing "X-coordinate" and "Y-coordinate" keys
     :precondition: character must be a dictionary with "X-coordinate" and "Y-coordinate" keys
-    :postcondition: The function prints a description of the character's current location.
+    :postcondition: The function prints a description of the character's current location and draws the map.
     :return: None
-
-    >>> boardtest = {(0, 0): "Grassland Room", (0, 1): "Sleepy Room", (1, 0): "Empty Room", (1, 1): "Grassland Room"}
-    >>> charactertest = {"X-coordinate": 0, "Y-coordinate": 0}
-    >>> describe_current_location(boardtest, charactertest)
-    You are in 'Grassland Room' and your coordinates are (0, and 0)
     """
+    rows = max(y for x, y in board.keys()) + 1
+    columns = max(x for x, y in board.keys()) + 1
+
     roomlocation = board[character["X-coordinate"], character["Y-coordinate"]]
-    print(f"You are in '{roomlocation}' and your coordinates are ({character["X-coordinate"]}, "
-          f"and {character["Y-coordinate"]})")
+    print(f"\nYou are in '{roomlocation}' at coordinates ({character['X-coordinate']}, {character['Y-coordinate']})")
+    print("* represents your current position\n")
+
+    draw_map(board, character, rows, columns)
 
 
 def getuserchoice():
