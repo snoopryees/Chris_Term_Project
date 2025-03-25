@@ -55,17 +55,12 @@ def draw_map(board, character, rows, columns):
     :postcondition: Prints an ASCII representation of the map with the character's position
     :return: None
     """
-    # Determine the room symbols
-    room_symbols = {
-        "Empty Room": " ",
-        "Sleepy Room": "z",
-        "Grassland Room": "^"
-    }
+
+    room_symbols = {"Empty Room": " ", "Sleepy Room": "z", "Grassland Room": "^"}
 
     print("+" + ("-" * 3 + "+") * columns)
 
     for y in range(rows - 1, -1, -1):
-
         room_line = "|"
         for x in range(columns):
             room = board[(x, y)]
@@ -77,7 +72,6 @@ def draw_map(board, character, rows, columns):
                 room_display = f" {symbol} "
 
             room_line += room_display + "|"
-
         print(room_line)
         print("+" + ("-" * 3 + "+") * columns)
 
@@ -87,24 +81,24 @@ def describe_current_location(board, character):
     Describe the current location of the character.
 
     Function that prints a description of the character's current location on the game board,
-    including the room type and coordinates, and draws the map.
+    including the room type and coordinates.
 
     :param board: A dictionary representing the game board, where keys are tuples of (row, column) indices and values
     are room types
     :precondition: board must be a dictionary with valid (row, column) keys and room type values
     :param character: A dictionary representing the character, containing "X-coordinate" and "Y-coordinate" keys
     :precondition: character must be a dictionary with "X-coordinate" and "Y-coordinate" keys
-    :postcondition: The function prints a description of the character's current location and draws the map.
+    :postcondition: The function prints a description of the character's current location.
     :return: None
+
+    >>> boardtest = {(0, 0): "Grassland Room", (0, 1): "Sleepy Room", (1, 0): "Empty Room", (1, 1): "Grassland Room"}
+    >>> charactertest = {"X-coordinate": 0, "Y-coordinate": 0}
+    >>> describe_current_location(boardtest, charactertest)
+    You are in 'Grassland Room' and your coordinates are (0, and 0)
     """
-    rows = max(y for x, y in board.keys()) + 1
-    columns = max(x for x, y in board.keys()) + 1
-
     roomlocation = board[character["X-coordinate"], character["Y-coordinate"]]
-    print(f"\nYou are in '{roomlocation}' at coordinates ({character['X-coordinate']}, {character['Y-coordinate']})")
-    print("* represents your current position\n")
-
-    draw_map(board, character, rows, columns)
+    print(f"You are in '{roomlocation}' and your coordinates are ({character["X-coordinate"]}, "
+          f"and {character["Y-coordinate"]})")
 
 
 def getuserchoice():
@@ -112,15 +106,16 @@ def getuserchoice():
     Retrieve user choice
 
     Function that retrieves the users input of cardinal directions represented with only the first letter in lowercase form
+    or 'map' to display the map or help to teach valid inputs.
 
     :postcondition: The function either returns a choice or prints a message that informs the user that they did not
     enter a valid direction
-    :return: User inputted direction if input is 1 of the 4 cardinal directions if not, return None
+    :return: User inputted direction if input is 1 of the 4 cardinal directions or 'map', if not, return None
     """
-    directions = ["n", "s", "e", "w"]
+    inputs = ["n", "s", "e", "w", "map", "help"]
     choice = input(
-        "\nWhat direction would you like to go?\nYou can go North (N), South (S), East (E), or West (W) : \n").strip().lower()
-    if choice in directions:
+        "\nWhat would you like to do?\n").strip().lower()
+    if choice in inputs:
         return choice
     else:
         print("You did not enter a valid direction.")
@@ -323,9 +318,26 @@ def game():
     board = make_board(rows, columns)
     character = make_character()
     achievedgoal = False
+
+    # Print initial instructions
+    print("\nInput 'help' to learn commands.")
+
     while isalive(character) and not achievedgoal:
         describe_current_location(board, character)
         direction = getuserchoice()
+
+        if direction == "map":
+            rows = max(y for x, y in board.keys()) + 1
+            columns = max(x for x, y in board.keys()) + 1
+            draw_map(board, character, rows, columns)
+            continue
+
+        if direction == "help":
+            print("\nMovement\n--------\nYou can input North (N), South (S), East (E), West (W)\n\nOther\n-----\nInput 'map' to "
+                  "view the"
+                  "map: \n\nInput 'help' to view this message again\n")
+            continue
+
         validmove = validatemove(board, character, direction)
         if validmove:
             move_character(character, direction)
@@ -333,7 +345,6 @@ def game():
             encounter = check_for_enemy()
             if encounter:
                 guessing_game(character)
-
         else:
             print("\nYou Bumped into a Wall, Try again.")
 
