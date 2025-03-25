@@ -1,5 +1,4 @@
 import random
-import os
 
 
 def make_board(rows, columns):
