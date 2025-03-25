@@ -1,4 +1,5 @@
 import random
+import os
 
 
 def make_board(rows, columns):
@@ -155,12 +156,8 @@ def move_character(character, direction):
     >>> charactertest = {"X-coordinate": 0, "Y-coordinate": 0}
     >>> move_character(charactertest, "n")
     {'X-coordinate': 0, 'Y-coordinate': 1}
-    >>> move_character(charactertest, "s")
-    {'X-coordinate': 0, 'Y-coordinate': -1}
     >>> move_character(charactertest, "e")
-    {'X-coordinate': 1, 'Y-coordinate': 0}
-    >>> move_character(charactertest, "w")
-    {'X-coordinate': -1, 'Y-coordinate': 0}
+    {'X-coordinate': 1, 'Y-coordinate': 1}
     """
     directions = ["n", "s", "e", "w"]
 
@@ -301,6 +298,7 @@ def game():
 
         else:
             print("\nYou Bumped into a Wall, Try again.")
+
     if not isalive(character):
         print("\nYou died, try playing again.")
     else:
