@@ -247,6 +247,7 @@ def check_for_enemy():
     randnum = random.randint(1, 4)
 
     if randnum == 4:
+        print("You have encountered a foe.")
         return True
 
     return False
@@ -256,7 +257,7 @@ def guessing_game(character):
     """
     Play a guessing game with the user.
 
-    This function prompts the user to guess a number between 1 and 5. If the guess is incorrect,
+    This function prompts the user to play rock paper scissors. If the guess is incorrect,
     the character loses 1 HP. If the guess is correct, nothing happens.
 
     :param character: A dictionary representing the character, containing "Current HP" key.
@@ -264,21 +265,27 @@ def guessing_game(character):
     :postcondition: The character's HP is updated based on the outcome of the guessing game.
     :return: The updated character dictionary.
     """
-    randnum = random.randint(1, 5)
-    guess = input("\nGuess a number between 1 and 5 inclusive.\n").strip()
+    choices = ['rock', 'paper', 'scissors']
+    winningpairs = [('rock', 'scissors'), ('scissors', 'paper'), ('paper', 'rock')]
+    enemy_choice = random.choice(choices)
+    print(enemy_choice)
+    player_choice = input("\nPick either 'rock', 'paper', 'scissors'\n").strip().lower()
 
-    try:
-        guess = int(guess)
-    except ValueError:
-        print('You did not enter an integer\n')
-
-    if guess != randnum:
-        print("You did not guess correctly!\n- 1 HP")
-        character["Current HP"] -= 1
-        print("Your current HP is now:", character["Current HP"])
+    if player_choice in choices:
+        pair = player_choice, enemy_choice
+        if player_choice == enemy_choice:
+            print("You tied against the enemy!\n")
+        elif pair in winningpairs:
+            print("You won against the enemy!\n")
+        else:
+            print("You lost against the enemy...\n")
+            character["Current HP"] -= 1
+            print("Your current HP is now:", character["Current HP"])
 
     else:
-        print("You guessed correctly!")
+        print("You did not enter a valid choice.\n")
+        character["Current HP"] -= 1
+        print("Your current HP is now:", character["Current HP"])
 
     return character
 
