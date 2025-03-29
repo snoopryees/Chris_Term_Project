@@ -35,6 +35,8 @@ def load_character(filename="character_save.json"):
         with open(filename, 'r') as load_file:
             character = json.load(load_file)
         print(f"\nCharacter loaded from {filename}")
+        character["X-coordinate"] = 0
+        character["Y-coordinate"] = 0
         return character
     except FileNotFoundError:
         print("\nNo save file found. Creating new character.")
@@ -57,7 +59,7 @@ def make_board(rows, columns):
     """
 
     emptydict = {}
-    roomlist = ["Empty Room", "Sleepy Room", "Grassland Room"]
+    roomlist = ["Empty Room", "Sleepy Room", "Grassland Room", "Shop"]
     for index in range(rows):
         for windex in range(columns):
             emptydict[(index, windex)] = random.choice(roomlist)
@@ -96,7 +98,7 @@ def draw_map(board, character, rows, columns):
     :return: None
     """
 
-    room_symbols = {"Empty Room": " ", "Sleepy Room": "z", "Grassland Room": "^"}
+    room_symbols = {"Empty Room": " ", "Sleepy Room": "z", "Grassland Room": "^", "Shop": "S"}
 
     print("+" + ("-" * 3 + "+") * columns)
 
@@ -150,9 +152,9 @@ def getuserchoice():
 
     :postcondition: The function either returns a choice or prints a message that informs the user that they did not
     enter a valid direction
-    :return: User inputted direction if input is 1 of the 4 cardinal directions or 'map', if not, return None
+    :return: User inputted direction if input is 1 of the 4 cardinal directions or 'map', and 'help', and 'quit' if not, return None
     """
-    inputs = ["n", "s", "e", "w", "map", "help"]
+    inputs = ["n", "s", "e", "w", "map", "help", "quit"]
     choice = input(
         "\nWhat would you like to do?\n").strip().lower()
     if choice in inputs:
@@ -395,10 +397,13 @@ def game():
             continue
 
         if direction == "help":
-            print("\nMovement\n--------\nYou can input North (N), South (S), East (E), West (W)\n\nOther\n-----\nInput 'map' to "
-                  "view the"
-                  "map: \n\nInput 'help' to view this message again\n")
+            print("\nMovement\n--------\nYou can input North (N), South (S), East (E), West (W)\n\nOther\n-----\nInput 'map' to view the map\nInput 'quit' to save and exit\nInput 'help' to view this message again\n")
             continue
+
+        if direction == "quit":
+            save_character(character)
+            print("\nGame saved. Thanks for playing!")
+            return
 
         validmove = validatemove(board, character, direction)
         if validmove:
