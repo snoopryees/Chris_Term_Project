@@ -1,4 +1,44 @@
 import random
+import json
+
+
+def save_character(character, filename="character_save.json"):
+    """
+    Save the character's state to a JSON file.
+
+    This function saves the character's current state (coordinates and HP) to a JSON file.
+    If the file already exists, it will be overwritten.
+
+    :param character: A dictionary representing the character with coordinates and HP
+    :precondition: character must be a dictionary with "X-coordinate", "Y-coordinate", and "Current HP" keys
+    :param filename: The name of the file to save the character data to (default: "character_save.json")
+    :postcondition: The character's state is saved to a JSON file
+    :return: None
+    """
+    with open(filename, 'w') as save_file:
+        json.dump(character, save_file, indent=4)
+    print(f"\nCharacter saved to {filename}")
+
+
+def load_character(filename="character_save.json"):
+    """
+    Load the character's state from a JSON file.
+
+    This function loads the character's state from a JSON file if it exists.
+    If the file doesn't exist, it creates a new character with default values.
+
+    :param filename: The name of the file to load the character data from (default: "character_save.json")
+    :postcondition: Returns either the loaded character state or a new character if no save exists
+    :return: A dictionary representing the character
+    """
+    try:
+        with open(filename, 'r') as load_file:
+            character = json.load(load_file)
+        print(f"\nCharacter loaded from {filename}")
+        return character
+    except FileNotFoundError:
+        print("\nNo save file found. Creating new character.")
+        return make_character()
 
 
 def make_board(rows, columns):
@@ -322,7 +362,23 @@ def game():
     rows = 5
     columns = 5
     board = make_board(rows, columns)
-    character = make_character()
+    
+    # Ask user if they want to start a new game or load an existing one
+    while True:
+        choice = input("\nWould you like to:\n1. Start a new game\n2. Load existing game\nEnter 1 or 2: ").strip()
+        if choice in ["1", "2"]:
+            break
+        else:
+            print("Please enter either 1 or 2.")
+    
+    if choice == "1":
+        character = make_character()
+        print("\nStarting new game...")
+        save_character(character)
+    else:
+        character = load_character()
+        print("\nLoading existing game...")
+    
     achievedgoal = False
 
     # Print initial instructions
