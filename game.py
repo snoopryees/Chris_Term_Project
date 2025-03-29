@@ -79,10 +79,30 @@ def make_character():
     :return: A dictionary representing the character.
 
     >>> make_character()
-    {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 5}
+    {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 5, 'Attack Pwr': 10}
     """
-    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 5}
+    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10}
     return characterdict
+
+
+def make_enemy():
+    """
+    Create a character dictionary.
+
+    A function that generates a dictionary representing a character with default attributes:
+    - X-coordinate: 0
+    - Y-coordinate: 0
+    - Current HP: 5
+
+    :postcondition: The function returns a dictionary representing the character with default attributes.
+    :return: A dictionary representing the character.
+
+    >>> make_enemy()
+    {'Current HP': 5, 'Attack Pwr': 10}
+    """
+    enemydict = {"Current HP": 100, "Attack Pwr": 10}
+    return enemydict
+
 
 
 def draw_map(board, character, rows, columns):
@@ -295,13 +315,14 @@ def check_for_enemy():
     return False
 
 
-def guessing_game(character):
+def guessing_game(character, enemy):
     """
     Play a guessing game with the user.
 
     This function prompts the user to play rock paper scissors. If the guess is incorrect,
     the character loses 1 HP. If the guess is correct, nothing happens.
 
+    :param enemy:
     :param character: A dictionary representing the character, containing "Current HP" key.
     :precondition: character must be a dictionary with "Current HP" key.
     :postcondition: The character's HP is updated based on the outcome of the guessing game.
@@ -318,14 +339,16 @@ def guessing_game(character):
             print("You tied against the enemy!\n")
         elif pair in winningpairs:
             print("You won against the enemy!\n")
+            enemy["Current HP"] -= character["Attack Pwr"]
+            print("Your enemies HP is now:", enemy["Current HP"])
         else:
             print("You lost against the enemy...\n")
-            character["Current HP"] -= 1
+            character["Current HP"] -= enemy["Attack Pwr"]
             print("Your current HP is now:", character["Current HP"])
 
     else:
         print("You did not enter a valid choice.\n")
-        character["Current HP"] -= 1
+        character["Current HP"] -= 50
         print("Your current HP is now:", character["Current HP"])
 
     return character
@@ -411,7 +434,11 @@ def game():
             achievedgoal = check_achieved_goal(board, character)
             encounter = check_for_enemy()
             if encounter:
-                guessing_game(character)
+                enemy = make_enemy()
+                while enemy["Current HP"] > 0:
+                    guessing_game(character, enemy)
+                    if character["Current HP"] <= 0:
+                        break
         else:
             print("\nYou Bumped into a Wall, Try again.")
 
