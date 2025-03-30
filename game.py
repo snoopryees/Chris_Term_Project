@@ -1,5 +1,6 @@
 import random
 import json
+import sys
 
 
 def save_character(character, filename="character_save.json"):
@@ -73,7 +74,8 @@ def make_character():
     A function that generates a dictionary representing a character with default attributes:
     - X-coordinate: 0
     - Y-coordinate: 0
-    - Current HP: 5
+    - Current HP: 100
+    - Attack Pwr: 10
 
     :postcondition: The function returns a dictionary representing the character with default attributes.
     :return: A dictionary representing the character.
@@ -81,18 +83,17 @@ def make_character():
     >>> make_character()
     {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 5, 'Attack Pwr': 10}
     """
-    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10}
+    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10, "Current Section":"Portal"}
     return characterdict
 
 
 def make_enemy():
     """
-    Create a character dictionary.
+    Create an enemy dictionary.
 
     A function that generates a dictionary representing a character with default attributes:
-    - X-coordinate: 0
-    - Y-coordinate: 0
-    - Current HP: 5
+    - Current HP: 100
+    - Attack Pwr: 10
 
     :postcondition: The function returns a dictionary representing the character with default attributes.
     :return: A dictionary representing the character.
@@ -100,7 +101,7 @@ def make_enemy():
     >>> make_enemy()
     {'Current HP': 5, 'Attack Pwr': 10}
     """
-    enemydict = {"Current HP": 100, "Attack Pwr": 10}
+    enemydict = {"Current HP": 20, "Attack Pwr": 10}
     return enemydict
 
 
@@ -171,16 +172,16 @@ def getuserchoice():
     or 'map' to display the map or help to teach valid inputs.
 
     :postcondition: The function either returns a choice or prints a message that informs the user that they did not
-    enter a valid direction
+    enter a valid input
     :return: User inputted direction if input is 1 of the 4 cardinal directions or 'map', and 'help', and 'quit' if not, return None
     """
-    inputs = ["n", "s", "e", "w", "map", "help", "quit"]
+    inputs = ["n", "s", "e", "w", "map", "help", "quit", "interact"]
     choice = input(
         "\nWhat would you like to do?\n").strip().lower()
     if choice in inputs:
         return choice
     else:
-        print("You did not enter a valid direction.")
+        print("You did not enter a valid input.")
 
 
 def validatemove(board, character, direction):
@@ -380,6 +381,74 @@ def isalive(character):
     return True
 
 
+def make_portal_board():
+    """
+    Create a preset portal board with empty rooms and a portal room in the middle.
+
+    :return: A dictionary representing the portal board
+    """
+    portal_board = {}
+    for x in range(5):
+        for y in range(5):
+            portal_board[(x, y)] = "Empty Room"
+    # Place portal room in the middle
+    portal_board[(2, 2)] = "Portal Room"
+    # Place shop room to the left middle
+    portal_board[(0, 2)] = "Shop Room"
+    return portal_board
+
+
+def handle_portal_section(character):
+    """
+    Handle the portal section of the game.
+
+    :param character: Character dictionary
+    :return: Updated character
+    """
+    portal_board = make_portal_board()
+    
+    while True:
+        describe_current_location(portal_board, character)
+        user_input = getuserchoice()
+
+        if user_input == "map":
+            rows = max(y for x, y in portal_board.keys()) + 1
+            columns = max(x for x, y in portal_board.keys()) + 1
+            draw_map(portal_board, character, rows, columns)
+            continue
+
+        if user_input == "help":
+            print(
+                "\nMovement\n--------\nYou can input North (N), South (S), East (E), West (W)\n\nOther\n-----\nInput 'map' to view the map\nInput 'quit' to save and exit\nInput 'help' to view this message again\nInput interact to interact with objects")
+            continue
+
+        if user_input == "quit":
+            save_character(character)
+            print("\nGame saved. Thanks for playing!")
+            sys.exit()
+
+        if user_input == "interact":
+            current_room = portal_board[(character["X-coordinate"], character["Y-coordinate"])]
+            if current_room == "Portal Room":
+                print("\nYou interact with the portal...")
+                print("The portal begins to glow and pull you in...")
+                character["Current Section"] = "Main Game"
+                return character
+            else:
+                print("\nThere's nothing to interact with here.")
+
+        validmove = validatemove(portal_board, character, user_input)
+        if validmove:
+            move_character(character, user_input)
+            if portal_board[(character["X-coordinate"], character["Y-coordinate"])] == "Portal Room":
+                print("\nYou've found the portal room!")
+                print("Interact with the portal to enter the main game!")
+
+
+        else:
+            print("\nYou Bumped into a Wall, Try again.")
+
+
 def game():
     """
     Drives the game
@@ -409,38 +478,42 @@ def game():
     # Print initial instructions
     print("\nInput 'help' to learn commands.")
 
+    # Main game loop
     while isalive(character) and not achievedgoal:
-        describe_current_location(board, character)
-        direction = getuserchoice()
+        if character["Current Section"] == "Portal":
+            character = handle_portal_section(character)
+        elif character["Current Section"] == "Main Game":
+            describe_current_location(board, character)
+            user_input = getuserchoice()
 
-        if direction == "map":
-            rows = max(y for x, y in board.keys()) + 1
-            columns = max(x for x, y in board.keys()) + 1
-            draw_map(board, character, rows, columns)
-            continue
+            if user_input == "map":
+                rows = max(y for x, y in board.keys()) + 1
+                columns = max(x for x, y in board.keys()) + 1
+                draw_map(board, character, rows, columns)
+                continue
 
-        if direction == "help":
-            print("\nMovement\n--------\nYou can input North (N), South (S), East (E), West (W)\n\nOther\n-----\nInput 'map' to view the map\nInput 'quit' to save and exit\nInput 'help' to view this message again\n")
-            continue
+            if user_input == "help":
+                print("\nMovement\n--------\nYou can input North (N), South (S), East (E), West (W)\n\nOther\n-----\nInput 'map' to view the map\nInput 'quit' to save and exit\nInput 'help' to view this message again\n")
+                continue
 
-        if direction == "quit":
-            save_character(character)
-            print("\nGame saved. Thanks for playing!")
-            return
+            if user_input == "quit":
+                save_character(character)
+                print("\nGame saved. Thanks for playing!")
+                return
 
-        validmove = validatemove(board, character, direction)
-        if validmove:
-            move_character(character, direction)
-            achievedgoal = check_achieved_goal(board, character)
-            encounter = check_for_enemy()
-            if encounter:
-                enemy = make_enemy()
-                while enemy["Current HP"] > 0:
-                    guessing_game(character, enemy)
-                    if character["Current HP"] <= 0:
-                        break
-        else:
-            print("\nYou Bumped into a Wall, Try again.")
+            validmove = validatemove(board, character, user_input)
+            if validmove:
+                move_character(character, user_input)
+                achievedgoal = check_achieved_goal(board, character)
+                encounter = check_for_enemy()
+                if encounter:
+                    enemy = make_enemy()
+                    while enemy["Current HP"] > 0:
+                        guessing_game(character, enemy)
+                        if character["Current HP"] <= 0:
+                            break
+            else:
+                print("\nYou Bumped into a Wall, Try again.")
 
     if not isalive(character):
         print("\nYou died, try playing again.")
