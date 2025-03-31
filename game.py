@@ -17,8 +17,8 @@ def save_character(character, filename="character_save.json"):
     :return: None
     """
     with open(filename, 'w') as save_file:
-        json.dump(character, save_file, indent=4)
-    print(f"\nCharacter saved to {filename}")
+        json.dump(character, save_file, indent=5)
+    print(f"\nCharacter saved.")
 
 
 def load_character(filename="character_save.json"):
@@ -35,9 +35,10 @@ def load_character(filename="character_save.json"):
     try:
         with open(filename, 'r') as load_file:
             character = json.load(load_file)
-        print(f"\nCharacter loaded from {filename}")
+        print(f"\nCharacter loaded successfully.")
         character["X-coordinate"] = 0
         character["Y-coordinate"] = 0
+        character["Current Section"] = "Portal"
         return character
     except FileNotFoundError:
         print("\nNo save file found. Creating new character.")
@@ -83,7 +84,7 @@ def make_character():
     >>> make_character()
     {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 5, 'Attack Pwr': 10}
     """
-    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10, "Current Section":"Portal"}
+    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10, "Current Section":"Portal", "Money": 0}
     return characterdict
 
 
@@ -101,7 +102,7 @@ def make_enemy():
     >>> make_enemy()
     {'Current HP': 5, 'Attack Pwr': 10}
     """
-    enemydict = {"Current HP": 20, "Attack Pwr": 10}
+    enemydict = {"Current HP": 20, "Attack Pwr": 10, "Money": 10}
     return enemydict
 
 
@@ -119,7 +120,7 @@ def draw_map(board, character, rows, columns):
     :return: None
     """
 
-    room_symbols = {"Empty Room": " ", "Sleepy Room": "z", "Grassland Room": "^", "Shop": "S"}
+    room_symbols = {"Empty Room": " ", "Sleepy Room": "z", "Grassland Room": "^", "Shop": "S", "Portal Room": "O"}
 
     print("+" + ("-" * 3 + "+") * columns)
 
@@ -394,7 +395,7 @@ def make_portal_board():
     # Place portal room in the middle
     portal_board[(2, 2)] = "Portal Room"
     # Place shop room to the left middle
-    portal_board[(0, 2)] = "Shop Room"
+    portal_board[(0, 2)] = "Shop"
     return portal_board
 
 
@@ -479,7 +480,7 @@ def game():
     print("\nInput 'help' to learn commands.")
 
     # Main game loop
-    while isalive(character) and not achievedgoal:
+    while not achievedgoal:
         if character["Current Section"] == "Portal":
             character = handle_portal_section(character)
         elif character["Current Section"] == "Main Game":
@@ -508,15 +509,18 @@ def game():
                 encounter = check_for_enemy()
                 if encounter:
                     enemy = make_enemy()
-                    while enemy["Current HP"] > 0:
+                    while enemy["Current HP"] >= 0:
                         guessing_game(character, enemy)
                         if character["Current HP"] <= 0:
                             break
+                        elif enemy["Current HP"] <= 0:
+                           character["Money"] =+ enemy["Money"]
             else:
                 print("\nYou Bumped into a Wall, Try again.")
 
-    if not isalive(character):
-        print("\nYou died, try playing again.")
+        if not isalive(character):
+            print("\nYou died...\n\nBut you wake up on the floor of a room")
+            character = handle_portal_section(character)
     else:
         print("\nYou won!")
 
