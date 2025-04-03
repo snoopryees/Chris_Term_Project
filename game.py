@@ -406,6 +406,69 @@ def make_portal_board():
     return portal_board
 
 
+def check_nondirection_inputs(user_input, character, board):
+    """
+    Check and handle non-directional inputs like map, help, quit, and interact.
+
+    :param user_input: The user's input command
+    :param character: The character dictionary
+    :param board: The game board dictionary
+    :return: True if a non-direction input was handled, False otherwise
+    """
+    if user_input == "map":
+        rows = max(y for x, y in board.keys()) + 1
+        columns = max(x for x, y in board.keys()) + 1
+        draw_map(board, character, rows, columns)
+        return True
+
+    if user_input == "help":
+        if character["Current Section"] == "Portal":
+            print("""
+Movement
+--------
+You can input North (N), South (S), East (E), West (W)
+
+Other
+-----
+Input 'map' to view the map
+Input 'quit' to save and exit
+Input 'help' to view this message again
+Input interact to interact with objects
+""")
+        else:
+            print("""
+Movement
+--------
+You can input North (N), South (S), East (E), West (W)
+
+Other
+-----
+Input 'map' to view the map
+Input 'quit' to save and exit
+Input 'help' to view this message again
+""")
+        return True
+
+    if user_input == "quit":
+        save_character(character)
+        print("\nGame saved. Thanks for playing!")
+        sys.exit()
+
+    if user_input == "interact" and character["Current Section"] == "Portal":
+        current_room = board[(character["X-coordinate"], character["Y-coordinate"])]
+        if current_room == "Portal Room":
+            print("\nYou interact with the portal...")
+            print("The portal begins to glow and pull you in...")
+            character["Current Section"] = "Main Game"
+            return True
+        else:
+            print("\nThere's nothing to interact with here.")
+            return True
+
+    return False
+
+
+
 def handle_portal_section(character):
     """
     Handle the portal section of the game.
@@ -419,31 +482,10 @@ def handle_portal_section(character):
         describe_current_location(portal_board, character)
         user_input = getuserchoice()
 
-        if user_input == "map":
-            rows = max(y for x, y in portal_board.keys()) + 1
-            columns = max(x for x, y in portal_board.keys()) + 1
-            draw_map(portal_board, character, rows, columns)
-            continue
-
-        if user_input == "help":
-            print(
-                "\nMovement\n--------\nYou can input North (N), South (S), East (E), West (W)\n\nOther\n-----\nInput 'map' to view the map\nInput 'quit' to save and exit\nInput 'help' to view this message again\nInput interact to interact with objects")
-            continue
-
-        if user_input == "quit":
-            save_character(character)
-            print("\nGame saved. Thanks for playing!")
-            sys.exit()
-
-        if user_input == "interact":
-            current_room = portal_board[(character["X-coordinate"], character["Y-coordinate"])]
-            if current_room == "Portal Room":
-                print("\nYou interact with the portal...")
-                print("The portal begins to glow and pull you in...")
-                character["Current Section"] = "Main Game"
+        if check_nondirection_inputs(user_input, character, portal_board):
+            if character["Current Section"] == "Main Game":
                 return character
-            else:
-                print("\nThere's nothing to interact with here.")
+            continue
 
         validmove = validatemove(portal_board, character, user_input)
         if validmove:
@@ -494,20 +536,8 @@ def game():
             describe_current_location(board, character)
             user_input = getuserchoice()
 
-            if user_input == "map":
-                rows = max(y for x, y in board.keys()) + 1
-                columns = max(x for x, y in board.keys()) + 1
-                draw_map(board, character, rows, columns)
+            if check_nondirection_inputs(user_input, character, board):
                 continue
-
-            if user_input == "help":
-                print("\nMovement\n--------\nYou can input North (N), South (S), East (E), West (W)\n\nOther\n-----\nInput 'map' to view the map\nInput 'quit' to save and exit\nInput 'help' to view this message again\n")
-                continue
-
-            if user_input == "quit":
-                save_character(character)
-                print("\nGame saved. Thanks for playing!")
-                return
 
             validmove = validatemove(board, character, user_input)
             if validmove:
@@ -516,12 +546,12 @@ def game():
                 encounter = check_for_enemy()
                 if encounter:
                     enemy = make_enemy()
-                    while enemy["Current HP"] >= 0:
+                    while enemy["Current HP"] > 0:
                         guessing_game(character, enemy)
                         if character["Current HP"] <= 0:
                             break
                         elif enemy["Current HP"] <= 0:
-                           character["Money"] =+ enemy["Money"]
+                           character["Money"] += enemy["Money"]
             else:
                 print("\nYou Bumped into a Wall, Try again.")
 
