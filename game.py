@@ -92,7 +92,7 @@ def make_character():
     >>> make_character()
     {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 100, 'Attack Pwr': 10, 'Current Section': 'Portal', 'Money': 0, 'Exp': 0}
     """
-    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10, "Current Section": "Portal", "Money": 0, "Exp": 0, "Inventory":[], "Floors Completed": 0, "Enemies Defeated": 0}
+    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10, "Current Section": "Portal", "Money": 0, "Exp": 0, "Inventory":{}, "Floors Completed": 0, "Enemies Defeated": 0}
     return characterdict
 
 
@@ -407,6 +407,71 @@ def make_portal_board():
     return portal_board
 
 
+def handle_shopping(character):
+    # Ensure inventory is a dictionary
+    if not isinstance(character.get("Inventory"), dict):
+        character["Inventory"] = {}
+        
+    shop_items = {
+        "small_pot": {"name": "Small Potion", "price": 10, "description": "Restores 20 HP"},
+        "medium_pot": {"name": "Medium Potion", "price": 25, "description": "Restores 50 HP"},
+        "large_pot": {"name": "Large Potion", "price": 50, "description": "Restores 100 HP"}
+    }
+    
+    while True:
+        print("\nWelcome to the Shop!")
+        print(f"Your current money: ${character['Money']}")
+        print("\nAvailable items:")
+        for item_id, item in shop_items.items():
+            print(f"{item['name']} - ${item['price']} - {item['description']}")
+        
+        print("\nWhat would you like to buy?")
+        print("1. Small Potion ($10)")
+        print("2. Medium Potion ($25)")
+        print("3. Large Potion ($50)")
+        print("4. Exit shop")
+        
+        choice = input("\nEnter your choice (1-4): ").strip()
+        
+        if choice == "1":
+            if character["Money"] >= 10:
+                character["Money"] -= 10
+                character["Inventory"]["small_pot"] = character["Inventory"].get("small_pot", 0) + 1
+                print("You bought a Small Potion!")
+            else:
+                print("Not enough money!")
+        elif choice == "2":
+            if character["Money"] >= 25:
+                character["Money"] -= 25
+                character["Inventory"]["medium_pot"] = character["Inventory"].get("medium_pot", 0) + 1
+                print("You bought a Medium Potion!")
+            else:
+                print("Not enough money!")
+        elif choice == "3":
+            if character["Money"] >= 50:
+                character["Money"] -= 50
+                character["Inventory"]["large_pot"] = character["Inventory"].get("large_pot", 0) + 1
+                print("You bought a Large Potion!")
+            else:
+                print("Not enough money!")
+        elif choice == "4":
+            print("Thanks for shopping!")
+            break
+        else:
+            print("Invalid choice!")
+        
+        print("\nCurrent inventory:")
+        if character["Inventory"]:
+            for item_id, quantity in character["Inventory"].items():
+                item_name = shop_items[item_id]["name"] if item_id in shop_items else item_id
+                print(f"- {item_name}: {quantity}")
+        else:
+            print("Your inventory is empty")
+        print(f"Remaining money: ${character['Money']}")
+    
+    return character
+
+
 def check_nondirection_inputs(user_input, character, board):
     """
     Check and handle non-directional inputs like map, help, quit, and interact.
@@ -447,6 +512,7 @@ Other
 Input 'map' to view the map
 Input 'quit' to save and exit
 Input 'help' to view this message again
+Input 'interact' to interact with objects or shop
 """)
         return True
 
@@ -455,12 +521,15 @@ Input 'help' to view this message again
         print("\nGame saved. Thanks for playing!")
         sys.exit()
 
-    if user_input == "interact" and character["Current Section"] == "Portal":
+    if user_input == "interact":
         current_room = board[(character["X-coordinate"], character["Y-coordinate"])]
-        if current_room == "Portal Room":
+        if character["Current Section"] == "Portal" and current_room == "Portal Room":
             print("\nYou interact with the portal...")
             print("The portal begins to glow and pull you in...")
             character["Current Section"] = "Main Game"
+            return True
+        elif current_room == "Shop":
+            handle_shopping(character)
             return True
         else:
             print("\nThere's nothing to interact with here.")
