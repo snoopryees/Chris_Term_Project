@@ -162,9 +162,9 @@ def describe_current_location(board, character):
     :postcondition: The function prints a description of the character's current location.
     :return: None
 
-    >>> boardtest = {(0, 0): "Grassland Room", (0, 1): "Sleepy Room", (1, 0): "Empty Room", (1, 1): "Grassland Room"}
-    >>> charactertest = {"X-coordinate": 0, "Y-coordinate": 0}
-    >>> describe_current_location(boardtest, charactertest)
+    >>> board_test = {(0, 0): "Grassland Room", (0, 1): "Sleepy Room", (1, 0): "Empty Room", (1, 1): "Grassland Room"}
+    >>> character_test = {"X-coordinate": 0, "Y-coordinate": 0}
+    >>> describe_current_location(board_test, character_test)
     You are in 'Grassland Room' and your coordinates are (0, and 0)
     """
     roomlocation = board[character["X-coordinate"], character["Y-coordinate"]]
@@ -220,23 +220,23 @@ def validatemove(board, character, direction):
     False
     """
     if direction == "n":
-        newcoord = (character["X-coordinate"], character["Y-coordinate"] + 1)
-        if newcoord < (0, 0) or newcoord not in board.keys():
+        new_coord = (character["X-coordinate"], character["Y-coordinate"] + 1)
+        if new_coord < (0, 0) or new_coord not in board.keys():
             return False
 
     elif direction == "s":
-        newcoord = (character["X-coordinate"], character["Y-coordinate"] - 1)
-        if newcoord < (0, 0) or newcoord not in board.keys():
+        new_coord = (character["X-coordinate"], character["Y-coordinate"] - 1)
+        if new_coord < (0, 0) or new_coord not in board.keys():
             return False
 
     elif direction == "e":
-        newcoord = (character["X-coordinate"] + 1, character["Y-coordinate"])
-        if newcoord < (0, 0) or newcoord not in board.keys():
+        new_coord = (character["X-coordinate"] + 1, character["Y-coordinate"])
+        if new_coord < (0, 0) or new_coord not in board.keys():
             return False
 
     elif direction == "w":
-        newcoord = (character["X-coordinate"] - 1, character["Y-coordinate"])
-        if newcoord < (0, 0) or newcoord not in board.keys():
+        new_coord = (character["X-coordinate"] - 1, character["Y-coordinate"])
+        if new_coord < (0, 0) or new_coord not in board.keys():
             return False
 
     return True
@@ -374,14 +374,14 @@ def isalive(character):
     :postcondition: The function determines if the character is alive.
     :return: True if the character is alive, otherwise False.
 
-    >>> charactertest = {"Current HP": 5}
-    >>> isalive(charactertest)
+    >>> character_test = {"Current HP": 5}
+    >>> isalive(character_test)
     True
-    >>> charactertest = {"Current HP": 0}
-    >>> isalive(charactertest)
+    >>> character_test = {"Current HP": 0}
+    >>> isalive(character_test)
     False
-    >>> charactertest = {"Current HP": -1}
-    >>> isalive(charactertest)
+    >>> character_test = {"Current HP": -1}
+    >>> isalive(character_test)
     False
     """
     if character["Current HP"] <= 0:
