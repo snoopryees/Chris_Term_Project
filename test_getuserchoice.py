@@ -44,7 +44,7 @@ class TestGetUserChoice(TestCase):
     @patch('builtins.input', return_value='x')
     @patch('sys.stdout', new_callable=io.StringIO)
     def test_getuserchoice_invalid_direction(self, mock_output, _):
-        expected_output = "You did not enter a valid direction.\n"
+        expected_output = "You did not enter a valid input.\n"
         getuserchoice()
         actual_output = mock_output.getvalue()
         self.assertEqual(expected_output, actual_output)
@@ -52,7 +52,7 @@ class TestGetUserChoice(TestCase):
     @patch('builtins.input', return_value='north')
     @patch('sys.stdout', new_callable=io.StringIO)
     def test_getuserchoice_full_word(self, mock_output, _):
-        expected_output = "You did not enter a valid direction.\n"
+        expected_output = "You did not enter a valid input.\n"
         getuserchoice()
         actual_output = mock_output.getvalue()
         self.assertEqual(expected_output, actual_output)
