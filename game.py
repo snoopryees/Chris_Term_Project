@@ -50,6 +50,7 @@ def make_board(rows, columns):
     Create a game board.
 
     Creates a game board represented as a dictionary with randomly assigned rooms.
+    Ensures there is exactly one shop in the game.
 
     :param rows: The number of rows in the game board.
     :precondition: rows must be a positive integer greater than 0.
@@ -59,12 +60,18 @@ def make_board(rows, columns):
     tuples of (row, column) indices and values are randomly chosen room types.
     :return: A dictionary representing the game board.
     """
-
     emptydict = {}
-    roomlist = ["Empty Room", "Sleepy Room", "Grassland Room", "Shop"]
+    roomlist = ["Empty Room", "Sleepy Room", "Grassland Room"]
+    
+    # First, fill the board with random rooms (excluding shop)
     for index in range(rows):
         for windex in range(columns):
             emptydict[(index, windex)] = random.choice(roomlist)
+    
+    # Place one shop at a random location
+    shop_location = (random.randint(0, rows-1), random.randint(0, columns-1))
+    emptydict[shop_location] = "Shop"
+    
     return emptydict
 
 
@@ -82,9 +89,9 @@ def make_character():
     :return: A dictionary representing the character.
 
     >>> make_character()
-    {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 5, 'Attack Pwr': 10}
+    {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 100, 'Attack Pwr': 10, 'Current Section': 'Portal', 'Money': 0}
     """
-    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10, "Current Section":"Portal", "Money": 0}
+    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10, "Current Section": "Portal", "Money": 0}
     return characterdict
 
 
@@ -100,7 +107,7 @@ def make_enemy():
     :return: A dictionary representing the character.
 
     >>> make_enemy()
-    {'Current HP': 5, 'Attack Pwr': 10}
+    {'Current HP': 20, 'Attack Pwr': 10, 'Money': 10}
     """
     enemydict = {"Current HP": 20, "Attack Pwr": 10, "Money": 10}
     return enemydict
