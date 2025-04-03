@@ -92,7 +92,7 @@ def make_character():
     >>> make_character()
     {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 100, 'Attack Pwr': 10, 'Current Section': 'Portal', 'Money': 0, 'Exp': 0}
     """
-    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10, "Current Section": "Portal", "Money": 0, "Exp": 0}
+    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10, "Current Section": "Portal", "Money": 0, "Exp": 0, "Inventory":[], "Floors Completed": 0, "Enemies Defeated": 0}
     return characterdict
 
 
@@ -500,6 +500,21 @@ def handle_portal_section(character):
             print("\nYou Bumped into a Wall, Try again.")
 
 
+def place_portal(board, rows, columns):
+    """
+    Place a portal in the middle of the dungeon floor.
+
+    :param board: A dictionary representing the game board
+    :param rows: Number of rows in the board
+    :param columns: Number of columns in the board
+    :return: Updated board with portal placed in the middle
+    """
+    middle_x = rows // 2
+    middle_y = columns // 2
+    board[(middle_x, middle_y)] = "Portal Room"
+    return board
+
+
 def game():
     """
     Drives the game
@@ -543,7 +558,23 @@ def game():
             validmove = validatemove(board, character, user_input)
             if validmove:
                 move_character(character, user_input)
-                achievedgoal = check_achieved_goal(board, character)
+                current_room = board[(character["X-coordinate"], character["Y-coordinate"])]
+                
+                if current_room == "Portal Room":
+                    print("\nYou've found the portal! Interact with it to proceed to the next floor.")
+                    if user_input == "interact":
+                        character["Floors Completed"] += 1
+                        if character["Floors Completed"] >= 3:
+                            print("\nCongratulations! You've completed all three floors!")
+                            achievedgoal = True
+                        else:
+                            print(f"\nProceeding to floor {character['Floors Completed'] + 1}...")
+                            board = make_board(rows, columns)
+                            character["X-coordinate"] = 0
+                            character["Y-coordinate"] = 0
+                            character["Enemies Defeated"] = 0
+                            continue
+                
                 encounter = check_for_enemy()
                 if encounter:
                     enemy = make_enemy()
@@ -554,12 +585,18 @@ def game():
                         elif enemy["Current HP"] <= 0:
                            character["Money"] += enemy["Money"]
                            character["Exp"] += enemy["Exp"]
+                           character["Enemies Defeated"] += 1
                            print(f"You gained ${enemy['Money']} and {enemy['Exp']} Dungeon Experience.")
+                           print(f"Enemies defeated: {character['Enemies Defeated']}/3")
+                           
+                           if character["Enemies Defeated"] == 3:
+                               print("\nA portal has appeared in the middle of the dungeon!")
+                               board = place_portal(board, rows, columns)
             else:
                 print("\nYou Bumped into a Wall, Try again.")
 
         if not isalive(character):
-            print("\nYou died...\n\nBut you wake up on the floor of the portal room room")
+            print("\nYou died...\n\nBut you wake up on the floor of the portal room")
             character["Current HP"] = 100
             character["Current Section"] = "Portal"
     else:
