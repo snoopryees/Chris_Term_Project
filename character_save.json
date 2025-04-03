@@ -1,8 +1,9 @@
 {
-     "X-coordinate": 0,
+     "X-coordinate": 2,
      "Y-coordinate": 0,
      "Current HP": 100,
      "Attack Pwr": 10,
      "Current Section": "Portal",
-     "Money": 0
+     "Money": 10,
+     "Exp": 0
 }

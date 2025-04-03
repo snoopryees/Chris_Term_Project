@@ -18,7 +18,7 @@ def save_character(character, filename="character_save.json"):
     :return: None
     """
     with open(filename, 'w') as save_file:
-        json.dump(character, save_file, indent=5)
+        json.dump(character, save_file, indent=6)
     print(f"\nCharacter saved.")
 
 
@@ -90,9 +90,9 @@ def make_character():
     :return: A dictionary representing the character.
 
     >>> make_character()
-    {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 100, 'Attack Pwr': 10, 'Current Section': 'Portal', 'Money': 0}
+    {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 100, 'Attack Pwr': 10, 'Current Section': 'Portal', 'Money': 0, 'Exp': 0}
     """
-    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10, "Current Section": "Portal", "Money": 0}
+    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10, "Current Section": "Portal", "Money": 0, "Exp": 0}
     return characterdict
 
 
@@ -108,9 +108,9 @@ def make_enemy():
     :return: A dictionary representing the character.
 
     >>> make_enemy()
-    {'Current HP': 20, 'Attack Pwr': 10, 'Money': 10}
+    {'Current HP': 20, 'Attack Pwr': 10, 'Money': 10, 'Exp': 10}
     """
-    enemydict = {"Current HP": 20, "Attack Pwr": 10, "Money": 10}
+    enemydict = {"Current HP": 20, "Attack Pwr": 10, "Money": 10, "Exp": 10}
     return enemydict
 
 
@@ -553,7 +553,8 @@ def game():
                             break
                         elif enemy["Current HP"] <= 0:
                            character["Money"] += enemy["Money"]
-                           print(f"You gained ${enemy['Money']}")
+                           character["Exp"] += enemy["Exp"]
+                           print(f"You gained ${enemy['Money']} and {enemy['Exp']} Dungeon Experience.")
             else:
                 print("\nYou Bumped into a Wall, Try again.")
 
