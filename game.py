@@ -1,6 +1,7 @@
 import random
 import json
 import sys
+import itertools
 
 
 def save_character(character, filename="character_save.json"):
@@ -552,12 +553,14 @@ def game():
                             break
                         elif enemy["Current HP"] <= 0:
                            character["Money"] += enemy["Money"]
+                           print(f"You gained ${enemy['Money']}")
             else:
                 print("\nYou Bumped into a Wall, Try again.")
 
         if not isalive(character):
-            print("\nYou died...\n\nBut you wake up on the floor of a room")
-            character = handle_portal_section(character)
+            print("\nYou died...\n\nBut you wake up on the floor of the portal room room")
+            character["Current HP"] = 100
+            character["Current Section"] = "Portal"
     else:
         print("\nYou won!")
 
