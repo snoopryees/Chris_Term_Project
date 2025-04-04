@@ -330,7 +330,6 @@ def check_for_enemy():
     randnum = random.randint(1, 4)
 
     if randnum == 4:
-        print("You have encountered a foe.")
         return True
 
     return False
@@ -715,6 +714,7 @@ def game():
                 encounter = check_for_enemy()
                 if encounter:
                     enemy = make_enemy()
+                    print(f"\nYou have encountered a {enemy["name"]}.")
                     while enemy["Current HP"] > 0:
                         guessing_game(character, enemy)
                         if character["Current HP"] <= 0:
