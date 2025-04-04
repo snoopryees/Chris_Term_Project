@@ -1,7 +1,7 @@
 import random
 import json
 import sys
-import itertools
+from itertools import cycle
 
 
 def save_character(character, filename="character_save.json"):
@@ -111,22 +111,20 @@ def make_character():
 
 def make_enemy():
     """
-    Create an enemy dictionary.
+    Create an enemy dictionary using a cycle of varying enemy types.
 
-    A function that generates a dictionary representing a character with default attributes:
-    - Current HP: 100
-    - Attack Pwr: 10
-
-    :postcondition: The function returns a dictionary representing the character with default attributes.
-    :return: A dictionary representing the character.
+    :postcondition: The function returns a dictionary representing the next enemy type in the cycle
+    :return: A dictionary representing an enemy with its attributes
 
     >>> make_enemy()
-    {'Current HP': 20, 'Attack Pwr': 10, 'Money': 10, 'Exp': 10}
+    {'name': 'Slime', 'Current HP': 15, 'Attack Pwr': 8, 'Money': 8, 'Exp': 8}
     """
-    enemydict = {"Current HP": 20, "Attack Pwr": 10, "Money": 10, "Exp": 10}
-    return enemydict
-
-
+    enemy_types = cycle([
+        {"name": "Slime", "Current HP": 10, "Attack Pwr": 8, "Money": 8, "Exp": 8},
+        {"name": "Goblin", "Current HP": 20, "Attack Pwr": 10, "Money": 10, "Exp": 10},
+        {"name": "Skeleton", "Current HP": 30, "Attack Pwr": 12, "Money": 12, "Exp": 12}
+    ])
+    return next(enemy_types)
 
 def draw_map(board, character, rows, columns):
     """
