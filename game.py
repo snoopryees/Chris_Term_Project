@@ -84,15 +84,28 @@ def make_character():
     - X-coordinate: 0
     - Y-coordinate: 0
     - Current HP: 100
+    - Max-HP: 100
     - Attack Pwr: 10
 
     :postcondition: The function returns a dictionary representing the character with default attributes.
     :return: A dictionary representing the character.
 
     >>> make_character()
-    {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 100, 'Attack Pwr': 10, 'Current Section': 'Portal', 'Money': 0, 'Exp': 0}
+    {'X-coordinate': 0, 'Y-coordinate': 0, 'Current HP': 100, 'Max-HP': 100, 'Attack Pwr': 10, 'Current Section': 'Portal', 'Money': 0, 'Exp': 0, 'Inventory': {}, 'Floors Completed': 0, 'Enemies Defeated': 0}
     """
-    characterdict = {"X-coordinate": 0, "Y-coordinate": 0, "Current HP": 100, "Attack Pwr": 10, "Current Section": "Portal", "Money": 0, "Exp": 0, "Inventory":{}, "Floors Completed": 0, "Enemies Defeated": 0}
+    characterdict = {
+        "X-coordinate": 0, 
+        "Y-coordinate": 0, 
+        "Current HP": 100, 
+        "Max-HP": 100,
+        "Attack Pwr": 10, 
+        "Current Section": "Portal", 
+        "Money": 0, 
+        "Exp": 0, 
+        "Inventory": {}, 
+        "Floors Completed": 0, 
+        "Enemies Defeated": 0
+    }
     return characterdict
 
 
@@ -184,7 +197,7 @@ def getuserchoice():
     enter a valid input
     :return: User inputted direction if input is 1 of the 4 cardinal directions or 'map', and 'help', and 'quit' if not, return None
     """
-    inputs = ["n", "s", "e", "w", "map", "help", "quit", "interact"]
+    inputs = ["n", "s", "e", "w", "map", "help", "quit", "interact", "item"]
     choice = input(
         "\nWhat would you like to do?\n").strip().lower()
     if choice in inputs:
@@ -473,6 +486,56 @@ def handle_shopping(character):
     return character
 
 
+def handle_inventory(character):
+    print("\nCurrent inventory:")
+    if not character["Inventory"]:
+        print("Your inventory is empty")
+        return character
+        
+    # Show inventory
+    potion_names = {
+        "small_pot": "Small Potion (Heals 20 HP)",
+        "medium_pot": "Medium Potion (Heals 50 HP)",
+        "large_pot": "Large Potion (Heals 100 HP)"
+    }
+    
+    for item_id, quantity in character["Inventory"].items():
+        print(f"- {potion_names[item_id]}: {quantity}")
+    
+    print(f"\nCurrent HP: {character['Current HP']}/{character['Max-HP']}")
+    print("\nWhich potion would you like to use?")
+    print("1. Small Potion")
+    print("2. Medium Potion")
+    print("3. Large Potion")
+    print("4. Back")
+    
+    choice = input("Enter your choice (1-4): ").strip()
+    
+    if choice == "4":
+        return character
+        
+    potion_values = {
+        "1": ("small_pot", 20),
+        "2": ("medium_pot", 50),
+        "3": ("large_pot", 100)
+    }
+    
+    if choice in potion_values:
+        pot_id, heal_amount = potion_values[choice]
+        if character["Inventory"].get(pot_id, 0) > 0:
+            character["Current HP"] = min(character["Max-HP"], character["Current HP"] + heal_amount)
+            character["Inventory"][pot_id] -= 1
+            if character["Inventory"][pot_id] == 0:
+                del character["Inventory"][pot_id]
+            print(f"\nUsed a potion! Current HP: {character['Current HP']}/{character['Max-HP']}")
+        else:
+            print("\nYou don't have any of that potion!")
+    else:
+        print("\nInvalid choice!")
+    
+    return character
+
+
 def check_nondirection_inputs(user_input, character, board):
     """
     Check and handle non-directional inputs like map, help, quit, and interact.
@@ -500,7 +563,8 @@ Other
 Input 'map' to view the map
 Input 'quit' to save and exit
 Input 'help' to view this message again
-Input interact to interact with objects
+Input 'interact' to interact with objects
+Input 'item' to view and use items
 """)
         else:
             print("""
@@ -514,6 +578,7 @@ Input 'map' to view the map
 Input 'quit' to save and exit
 Input 'help' to view this message again
 Input 'interact' to interact with objects or shop
+Input 'item' to view and use items
 """)
         return True
 
@@ -521,6 +586,10 @@ Input 'interact' to interact with objects or shop
         save_character(character)
         print("\nGame saved. Thanks for playing!")
         sys.exit()
+
+    if user_input == "item":
+        handle_inventory(character)
+        return True
 
     if user_input == "interact":
         current_room = board[(character["X-coordinate"], character["Y-coordinate"])]
@@ -667,7 +736,7 @@ def game():
 
         if not isalive(character):
             print("\nYou died...\n\nBut you wake up on the floor of the portal room")
-            character["Current HP"] = 100
+            character["Current HP"] = character["Max-HP"]
             character["Current Section"] = "Portal"
     else:
         print("\nYou won!")

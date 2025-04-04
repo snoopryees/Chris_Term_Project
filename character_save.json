@@ -2,6 +2,7 @@
       "X-coordinate": 0,
       "Y-coordinate": 0,
       "Current HP": 100,
+      "Max-HP": 100,
       "Attack Pwr": 10,
       "Current Section": "Portal",
       "Money": 0,
