@@ -1,14 +1,12 @@
 {
-      "X-coordinate": 2,
-      "Y-coordinate": 2,
+      "X-coordinate": 0,
+      "Y-coordinate": 0,
       "Current HP": 100,
       "Attack Pwr": 10,
       "Current Section": "Portal",
-      "Money": 199960,
-      "Exp": 10,
-      "Inventory": {
-            "large_pot": 1
-      },
+      "Money": 0,
+      "Exp": 0,
+      "Inventory": {},
       "Floors Completed": 0,
-      "Enemies Defeated": 1
+      "Enemies Defeated": 0
 }
