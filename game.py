@@ -109,22 +109,60 @@ def make_character():
     return characterdict
 
 
-def make_enemy():
+def get_enemy_cycle(floor):
     """
-    Create an enemy dictionary using a cycle of varying enemy types.
+    Get the appropriate enemy cycle based on floor number.
 
-    :postcondition: The function returns a dictionary representing the next enemy type in the cycle
-    :return: A dictionary representing an enemy with its attributes
 
-    >>> make_enemy()
-    {'name': 'Slime', 'Current HP': 15, 'Attack Pwr': 8, 'Money': 8, 'Exp': 8}
+    :param floor: Current floor number (1-3)
+    :return: An iterator that cycles through the floor's enemies
     """
-    enemy_types = cycle([
-        {"name": "Slime", "Current HP": 10, "Attack Pwr": 8, "Money": 8, "Exp": 8},
-        {"name": "Goblin", "Current HP": 20, "Attack Pwr": 10, "Money": 10, "Exp": 10},
-        {"name": "Skeleton", "Current HP": 30, "Attack Pwr": 12, "Money": 12, "Exp": 12}
-    ])
-    return next(enemy_types)
+    floor_enemies = {
+        1: cycle([
+            {"name": "Slime", "Current HP": 15, "Attack Pwr": 8, "Money": 8, "Exp": 8},
+            {"name": "Goblin", "Current HP": 20, "Attack Pwr": 10, "Money": 10, "Exp": 10},
+            {"name": "Skeleton", "Current HP": 25, "Attack Pwr": 12, "Money": 12, "Exp": 12}
+        ]),
+        2: cycle([
+            {"name": "Viper", "Current HP": 30, "Attack Pwr": 15, "Money": 15, "Exp": 15},
+            {"name": "Snake", "Current HP": 35, "Attack Pwr": 18, "Money": 18, "Exp": 18},
+            {"name": "Penguin", "Current HP": 40, "Attack Pwr": 20, "Money": 20, "Exp": 20}
+        ]),
+        3: cycle([
+            {"name": "Ninja", "Current HP": 45, "Attack Pwr": 25, "Money": 25, "Exp": 25},
+            {"name": "Samurai", "Current HP": 50, "Attack Pwr": 28, "Money": 28, "Exp": 28},
+            {"name": "Shogun", "Current HP": 55, "Attack Pwr": 30, "Money": 30, "Exp": 30}
+        ])
+    }
+    return floor_enemies.get(floor)
+
+
+def make_enemy(character):
+    """
+    Create an enemy dictionary based on the current floor.
+
+    Creates an enemy appropriate for the current floor level, cycling through
+    the available enemies for that floor in order.
+
+    :param character: The character dictionary containing floor information
+    :postcondition: Returns a dictionary representing the next enemy in the cycle for the current floor
+    :return: A dictionary containing the enemy's attributes
+
+    >>> character_test = {"Floors Completed": 0}  # Floor 1
+    >>> enemy = make_enemy(character_test)
+    >>> enemy["name"] in ["Slime", "Goblin", "Skeleton"]
+    True
+    >>> character_test = {"Floors Completed": 1}  # Floor 2
+    >>> enemy = make_enemy(character_test)
+    >>> enemy["name"] in ["Viper", "Snake", "Penguin"]
+    True
+    """
+    current_floor = character["Floors Completed"] + 1
+    
+    current_enemy_cycle = get_enemy_cycle(current_floor)
+    
+    return next(current_enemy_cycle)
+
 
 def draw_map(board, character, rows, columns):
     """
@@ -601,7 +639,7 @@ Input 'item' to view and use items
                 print("\nCongratulations! You've completed all three floors!")
                 return "GAME_COMPLETE"
             else:
-                print(f"\nYou enter the portal to: {character['Floors Completed'] + 1}...")
+                print(f"\nYou enter the portal to: Floor {character['Floors Completed'] + 1}...")
                 character["X-coordinate"] = 0
                 character["Y-coordinate"] = 0
                 character["Enemies Defeated"] = 0
@@ -668,6 +706,7 @@ def game():
     rows = 5
     columns = 5
     board = make_board(rows, columns)
+    current_enemy_cycle = None  # Move the cycle tracking here
     
     # Ask user if they want to start a new game or load an existing one
     while True:
@@ -704,6 +743,7 @@ def game():
                 continue
             elif result == "NEXT_FLOOR":
                 board = make_board(rows, columns)
+                current_enemy_cycle = None  # Reset enemy cycle when changing floors
                 continue
             elif result:
                 continue
@@ -718,7 +758,12 @@ def game():
                 
                 encounter = check_for_enemy()
                 if encounter:
-                    enemy = make_enemy()
+                    # Get or create enemy cycle for current floor
+                    if current_enemy_cycle is None:
+                        current_enemy_cycle = get_enemy_cycle(character["Floors Completed"] + 1)
+                    
+                    enemy = next(current_enemy_cycle)
+                    print(f"\nA {enemy['name']} appears!")
                     while enemy["Current HP"] > 0:
                         guessing_game(character, enemy)
                         if character["Current HP"] <= 0:
@@ -740,6 +785,7 @@ def game():
             print("\nYou died...\n\nBut you wake up on the floor of the portal room")
             character["Current HP"] = character["Max-HP"]
             character["Current Section"] = "Portal"
+            current_enemy_cycle = None  # Reset enemy cycle
     else:
         print("\nYou won!")
 
