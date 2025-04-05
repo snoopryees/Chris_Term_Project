@@ -595,6 +595,17 @@ Input 'item' to view and use items
             print("The portal begins to glow and pull you in...")
             character["Current Section"] = "Main Game"
             return True
+        elif character["Current Section"] == "Main Game" and current_room == "Portal Room":
+            character["Floors Completed"] += 1
+            if character["Floors Completed"] >= 3:
+                print("\nCongratulations! You've completed all three floors!")
+                return "GAME_COMPLETE"
+            else:
+                print(f"\nYou enter the portal to: {character['Floors Completed'] + 1}...")
+                character["X-coordinate"] = 0
+                character["Y-coordinate"] = 0
+                character["Enemies Defeated"] = 0
+                return "NEXT_FLOOR"
         elif current_room == "Shop":
             handle_shopping(character)
             return True
@@ -603,7 +614,6 @@ Input 'item' to view and use items
             return True
 
     return False
-
 
 
 def handle_portal_section(character):
@@ -688,7 +698,14 @@ def game():
             describe_current_location(board, character)
             user_input = getuserchoice()
 
-            if check_nondirection_inputs(user_input, character, board):
+            result = check_nondirection_inputs(user_input, character, board)
+            if result == "GAME_COMPLETE":
+                achievedgoal = True
+                continue
+            elif result == "NEXT_FLOOR":
+                board = make_board(rows, columns)
+                continue
+            elif result:
                 continue
 
             validmove = validatemove(board, character, user_input)
@@ -698,23 +715,10 @@ def game():
                 
                 if current_room == "Portal Room":
                     print("\nYou've found the portal! Interact with it to proceed to the next floor.")
-                    if user_input == "interact":
-                        character["Floors Completed"] += 1
-                        if character["Floors Completed"] >= 3:
-                            print("\nCongratulations! You've completed all three floors!")
-                            achievedgoal = True
-                        else:
-                            print(f"\nProceeding to floor {character['Floors Completed'] + 1}...")
-                            board = make_board(rows, columns)
-                            character["X-coordinate"] = 0
-                            character["Y-coordinate"] = 0
-                            character["Enemies Defeated"] = 0
-                            continue
                 
                 encounter = check_for_enemy()
                 if encounter:
                     enemy = make_enemy()
-                    print(f"\nYou have encountered a {enemy["name"]}.")
                     while enemy["Current HP"] > 0:
                         guessing_game(character, enemy)
                         if character["Current HP"] <= 0:
