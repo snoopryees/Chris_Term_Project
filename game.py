@@ -177,7 +177,14 @@ def draw_map(board, character, rows, columns):
     :return: None
     """
 
-    room_symbols = {"Empty Room": " ", "Sleepy Room": "z", "Grassland Room": "^", "Shop": "S", "Portal Room": "O"}
+    room_symbols = {
+        "Empty Room": " ", 
+        "Sleepy Room": "z", 
+        "Grassland Room": "^", 
+        "Shop": "S", 
+        "Portal Room": "O",
+        "Upgrade Room": "U"
+    }
 
     print("+" + ("-" * 3 + "+") * columns)
 
@@ -449,10 +456,9 @@ def make_portal_board():
     for x in range(5):
         for y in range(5):
             portal_board[(x, y)] = "Empty Room"
-    # Place portal room in the middle
     portal_board[(2, 2)] = "Portal Room"
-    # Place shop room to the left middle
     portal_board[(0, 2)] = "Shop"
+    portal_board[(4, 2)] = "Upgrade Room"
     return portal_board
 
 
@@ -571,6 +577,63 @@ def handle_inventory(character):
     return character
 
 
+def handle_upgrades(character):
+    """
+    Handle the upgrade system where players can spend experience points.
+
+    Available Upgrades:
+    - Max HP (+20 HP) - Cost: 50 exp
+    - Attack Power (+5 ATK) - Cost: 75 exp
+
+    :param character: The character dictionary
+    :return: Updated character dictionary
+    """
+    while True:
+        print(f"\nWelcome to the Upgrade Room!")
+        print(f"Your current stats:")
+        print(f"Max HP: {character['Max-HP']}")
+        print(f"Attack Power: {character['Attack Pwr']}")
+        print(f"Available Experience: {character['Exp']}")
+        
+        print("""
+Available Upgrades:
+------------------
+1. Increase Max HP (+20) - Cost: 50 exp
+2. Increase Attack Power (+5) - Cost: 75 exp
+3. Exit
+""")
+        
+        choice = input("Enter your choice (1-3): ").strip()
+        
+        if choice == "1":
+            if character["Exp"] >= 50:
+                character["Max-HP"] += 20
+                character["Current HP"] += 20
+                character["Exp"] -= 50
+                print(f"\nMax HP increased! New Max HP: {character['Max-HP']}")
+                print(f"Current HP increased to: {character['Current HP']}")
+            else:
+                print("\nNot enough experience points!")
+        
+        elif choice == "2":
+            if character["Exp"] >= 75:
+                character["Attack Pwr"] += 5
+                character["Exp"] -= 75
+                print(f"\nAttack Power increased! New Attack Power: {character['Attack Pwr']}")
+            else:
+                print("\nNot enough experience points!")
+        
+        elif choice == "3":
+            print("\nCome back when you have more experience!")
+            break
+        else:
+            print("\nInvalid choice!")
+        
+        print(f"\nRemaining experience: {character['Exp']}")
+    
+    return character
+
+
 def check_nondirection_inputs(user_input, character, board):
     """
     Check and handle non-directional inputs like map, help, quit, and interact.
@@ -646,6 +709,9 @@ Input 'item' to view and use items
                 return "NEXT_FLOOR"
         elif current_room == "Shop":
             handle_shopping(character)
+            return True
+        elif current_room == "Upgrade Room":
+            handle_upgrades(character)
             return True
         else:
             print("\nThere's nothing to interact with here.")
