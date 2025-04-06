@@ -397,6 +397,7 @@ def guessing_game(character, enemy):
     choices = ['rock', 'paper', 'scissors']
     winningpairs = [('rock', 'scissors'), ('scissors', 'paper'), ('paper', 'rock')]
     enemy_choice = random.choice(choices)
+    print(enemy_choice)
     player_choice = input("\nPick either 'rock', 'paper', 'scissors'\n").strip().lower()
 
     if player_choice in choices:
@@ -634,6 +635,67 @@ Available Upgrades:
     return character
 
 
+def make_boss():
+    """
+    Create the final boss dictionary.
+
+    A function that generates a dictionary representing the final boss with powerful attributes:
+    - Name: Bald Man
+    - Current HP: 200
+    - Attack Pwr: 40
+    - Money: 1000
+    - Exp: 1000
+
+    :postcondition: The function returns a dictionary representing the boss with its attributes
+    :return: A dictionary representing the boss
+    """
+    boss = {
+        "name": "Bald Man",
+        "Current HP": 200,
+        "Attack Pwr": 40,
+        "Money": 1000,
+        "Exp": 1000
+    }
+    return boss
+
+
+def handle_boss_battle(character):
+    """
+    Handle the final boss battle.
+
+    :param character: The character dictionary
+    :return: True if boss was defeated, False if player died
+    """
+    boss = make_boss()
+    print("""
+╔════════════════════════════════════════╗
+║           FINAL BOSS BATTLE            ║
+║                                        ║
+╚════════════════════════════════════════╝
+""")
+    print(f"A bald man appears before you!")
+    print("\nPrepare for battle!")
+
+    while boss["Current HP"] > 0:
+        guessing_game(character, boss)
+        if character["Current HP"] <= 0:
+            return False
+
+        if boss["Current HP"] <= 0:
+            print("""
+╔════════════════════════════════════════╗
+║         BOSS BATTLE VICTORY!           ║
+║                You Win!                ║
+╚════════════════════════════════════════╝
+""")
+            character["Money"] += boss["Money"]
+            character["Exp"] += boss["Exp"]
+            print(f"\nYou gained ${boss['Money']} and {boss['Exp']} Experience!")
+            return True
+
+    return False
+
+
 def check_nondirection_inputs(user_input, character, board):
     """
     Check and handle non-directional inputs like map, help, quit, and interact.
@@ -699,10 +761,21 @@ Input 'item' to view and use items
         elif character["Current Section"] == "Main Game" and current_room == "Portal Room":
             character["Floors Completed"] += 1
             if character["Floors Completed"] >= 3:
-                print("\nCongratulations! You've completed all three floors!")
-                return "GAME_COMPLETE"
+                print("""
+╔════════════════════════════════════════╗
+║        ENTERING BOSS CHAMBER           ║
+║    Prepare for your final battle!      ║
+╚════════════════════════════════════════╝
+""")
+                if handle_boss_battle(character):
+                    return "GAME_COMPLETE"
+                else:
+                    print("\nYou wake up on the floor of the lobby room...")
+                    character["Current HP"] = character["Max-HP"]
+                    character["Current Section"] = "Portal"
+                    return True
             else:
-                print(f"\nYou enter the portal to: Floor {character['Floors Completed'] + 1}...")
+                print(f"\nProceeding to floor {character['Floors Completed'] + 1}...")
                 character["X-coordinate"] = 0
                 character["Y-coordinate"] = 0
                 character["Enemies Defeated"] = 0
@@ -772,7 +845,7 @@ def game():
     rows = 5
     columns = 5
     board = make_board(rows, columns)
-    current_enemy_cycle = None  # Move the cycle tracking here
+    current_enemy_cycle = None  # Initialize at start
     
     # Ask user if they want to start a new game or load an existing one
     while True:
@@ -799,6 +872,7 @@ def game():
     while not achievedgoal:
         if character["Current Section"] == "Portal":
             character = handle_portal_section(character)
+            current_enemy_cycle = None
         elif character["Current Section"] == "Main Game":
             describe_current_location(board, character)
             user_input = getuserchoice()
@@ -809,7 +883,7 @@ def game():
                 continue
             elif result == "NEXT_FLOOR":
                 board = make_board(rows, columns)
-                current_enemy_cycle = None  # Reset enemy cycle when changing floors
+                current_enemy_cycle = None
                 continue
             elif result:
                 continue
@@ -821,10 +895,8 @@ def game():
                 
                 if current_room == "Portal Room":
                     print("\nYou've found the portal! Interact with it to proceed to the next floor.")
-                
-                encounter = check_for_enemy()
-                if encounter:
-                    # Get or create enemy cycle for current floor
+
+                if current_room != "Portal Room" and (check_for_enemy() or character["Enemies Defeated"] >= 3):
                     if current_enemy_cycle is None:
                         current_enemy_cycle = get_enemy_cycle(character["Floors Completed"] + 1)
                     
@@ -844,6 +916,7 @@ def game():
                            if character["Enemies Defeated"] == 3:
                                print("\nA portal has appeared in the middle of the dungeon!")
                                board = place_portal(board, rows, columns)
+                               current_enemy_cycle = None
             else:
                 print("\nYou Bumped into a Wall, Try again.")
 
