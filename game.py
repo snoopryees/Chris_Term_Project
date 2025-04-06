@@ -18,7 +18,7 @@ def save_character(character, filename="character_save.json"):
     :return: None
     """
     with open(filename, 'w') as save_file:
-        json.dump(character, save_file, indent=6)
+        json.dump(character, save_file, indent=6) # PyCharm warns, but TextIO works fine for json.dump
     print(f"\nCharacter saved.")
 
 
