@@ -1,5 +1,4 @@
 import json
-import random
 from itertools import cycle
 
 """
@@ -106,22 +105,6 @@ def get_enemy_cycle(floor):
         ])
     }
     return floor_enemies.get(floor)
-
-
-def make_enemy(character):
-    """
-    Create an enemy dictionary based on the current floor.
-
-    Creates an enemy appropriate for the current floor level, cycling through
-    the available enemies for that floor in order.
-
-    :param character: The character dictionary containing floor information
-    :postcondition: Returns a dictionary representing the next enemy in the cycle for the current floor
-    :return: A dictionary containing the enemy's attributes
-    """
-    current_floor = character["Floors Completed"] + 1
-    current_enemy_cycle = get_enemy_cycle(current_floor)
-    return next(current_enemy_cycle)
 
 
 def make_boss():

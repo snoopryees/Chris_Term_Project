@@ -1,13 +1,10 @@
 import random
-import json
 import sys
-from itertools import cycle
 from character import (
     make_character, 
     save_character, 
     load_character, 
-    get_enemy_cycle, 
-    make_enemy, 
+    get_enemy_cycle,
     make_boss, 
     isalive, 
     move_character

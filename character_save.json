@@ -1,13 +1,13 @@
 {
-      "X-coordinate": 4,
+      "X-coordinate": 0,
       "Y-coordinate": 0,
-      "Current HP": 1000,
-      "Max-HP": 1000,
-      "Attack Pwr": 2000,
-      "Current Section": "Main Game",
-      "Money": 8,
-      "Exp": 9483,
+      "Current HP": 100,
+      "Max-HP": 100,
+      "Attack Pwr": 10,
+      "Current Section": "Portal",
+      "Money": 0,
+      "Exp": 0,
       "Inventory": {},
       "Floors Completed": 0,
-      "Enemies Defeated": 1
+      "Enemies Defeated": 0
 }
