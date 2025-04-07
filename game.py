@@ -158,9 +158,9 @@ def make_enemy(character):
     True
     """
     current_floor = character["Floors Completed"] + 1
-    
+
     current_enemy_cycle = get_enemy_cycle(current_floor)
-    
+
     return next(current_enemy_cycle)
 
 
@@ -460,6 +460,7 @@ def make_portal_board():
     portal_board[(2, 2)] = "Portal Room"
     portal_board[(0, 2)] = "Shop"
     portal_board[(4, 2)] = "Upgrade Room"
+    portal_board[(0, 1)] = "Old Man Room"
     return portal_board
 
 
@@ -753,7 +754,11 @@ Input 'item' to view and use items
 
     if user_input == "interact":
         current_room = board[(character["X-coordinate"], character["Y-coordinate"])]
-        if character["Current Section"] == "Portal" and current_room == "Portal Room":
+        if current_room == "Old Man Room":
+            print("\nYou talk to the Old Man...\n")
+            dialogue(character)
+            return True
+        elif character["Current Section"] == "Portal" and current_room == "Portal Room":
             print("\nYou interact with the portal...")
             print("The portal begins to glow and pull you in...")
             character["Current Section"] = "Main Game"
@@ -801,7 +806,7 @@ def handle_portal_section(character):
     :return: Updated character
     """
     portal_board = make_portal_board()
-    
+
     while True:
         describe_current_location(portal_board, character)
         user_input = getuserchoice()
@@ -838,18 +843,19 @@ def place_portal(board, rows, columns):
     return board
 
 
-def dialogue():
+def dialogue(character):
     speeches = ['a', 'b', 'c']
-    last_dialogue = speeches[-1]
+    if 'dialogue_count' not in character:
+        character['dialogue_count'] = 0
 
-    for speech in cycle(speeches):
-        print(speech)
-        if speech == speeches[-1]:
-            break
+    if character['dialogue_count'] == 0:
+        print(f"He says: {speeches[0]}")
+    elif character['dialogue_count'] == 1:
+        print(f"He says: {speeches[1]}")
+    else:
+        print(f"He says: {speeches[2]}")
 
-    while True:
-        print(last_dialogue)
-
+    character['dialogue_count'] += 1
 
 
 def game():
