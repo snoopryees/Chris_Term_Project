@@ -9,6 +9,11 @@ from character import (
     isalive, 
     move_character
 )
+from combat import (
+    guessing_game,
+    handle_boss_battle,
+    check_for_enemy
+)
 
 
 def make_board(rows, columns, floor_number):
@@ -233,64 +238,6 @@ def check_achieved_goal(board, character):
     return False
 
 
-def check_for_enemy():
-    """
-    Check if the character encounters a foe.
-
-    A function that determines if the character encounters a foe with a 25% chance.
-
-    :postcondition: The function returns True if a foe is encountered, otherwise False.
-    :return: True if a foe is encountered, otherwise False.
-    """
-    randnum = random.randint(1, 4)
-
-    if randnum == 4:
-        return True
-
-    return False
-
-
-def guessing_game(character, enemy):
-    """
-    Play a guessing game with the user.
-
-    This function prompts the user to play rock paper scissors. If the guess is incorrect,
-    the character takes damage HP. If the guess is correct, nothing happens.
-
-    :param enemy: A dictionary representing the enemy, containing "Current HP" key and "Current Damage" key.
-    :precondition: must be a dictionary with "Current HP" key and "Current Damage" key with integer values.
-    :param character: A dictionary representing the character, containing "Current HP" key and "Current Damage" key.
-    :precondition: must be a dictionary with "Current HP" key and "Current Damage" key with integer values.
-    :postcondition: The character's HP is updated based on the outcome of the guessing game.
-    :return: The updated character dictionary.
-    """
-    choices = ['rock', 'paper', 'scissors']
-    winningpairs = [('rock', 'scissors'), ('scissors', 'paper'), ('paper', 'rock')]
-    enemy_choice = random.choice(choices)
-    print(enemy_choice)
-    player_choice = input("\nPick either 'rock', 'paper', 'scissors'\n").strip().lower()
-
-    if player_choice in choices:
-        pair = player_choice, enemy_choice
-        if player_choice == enemy_choice:
-            print("You tied against the enemy!\n")
-        elif pair in winningpairs:
-            print("You won against the enemy!\n")
-            enemy["Current HP"] -= character["Attack Pwr"]
-            print("Your enemies HP is now:", enemy["Current HP"])
-        else:
-            print("You lost against the enemy...\n")
-            character["Current HP"] -= enemy["Attack Pwr"]
-            print("Your current HP is now:", character["Current HP"])
-
-    else:
-        print("You did not enter a valid choice.\n")
-        character["Current HP"] -= 50
-        print("Your current HP is now:", character["Current HP"])
-
-    return character
-
-
 def make_portal_board():
     """
     Create a preset portal board with empty rooms and a portal room in the middle.
@@ -480,43 +427,6 @@ Available Upgrades:
     return character
 
 
-def handle_boss_battle(character):
-    """
-    Handle the final boss battle.
-
-    :param character: The character dictionary
-    :return: True if boss was defeated, False if player died
-    """
-    boss = make_boss()
-    print("""
-╔════════════════════════════════════════╗
-║           FINAL BOSS BATTLE            ║
-║                                        ║
-╚════════════════════════════════════════╝
-""")
-    print(f"The bald man appears before you!")
-    print("\nPrepare for battle!")
-
-    while boss["Current HP"] > 0:
-        guessing_game(character, boss)
-        if character["Current HP"] <= 0:
-            return False
-
-        if boss["Current HP"] <= 0:
-            print("""
-╔════════════════════════════════════════╗
-║         BOSS BATTLE VICTORY!           ║
-║                You Win!                ║
-╚════════════════════════════════════════╝
-""")
-            character["Money"] += boss["Money"]
-            character["Exp"] += boss["Exp"]
-            print(f"\nYou gained ${boss['Money']} and {boss['Exp']} Experience!")
-            return True
-
-    return False
-
-
 def check_nondirection_inputs(user_input, character, board):
     """
     Check and handle non-directional inputs like map, help, quit, and interact.
@@ -592,7 +502,7 @@ Input 'item' to view and use items
 ║    Prepare for your final battle!      ║
 ╚════════════════════════════════════════╝
 """)
-                if handle_boss_battle(character):
+                if handle_boss_battle(character, make_boss):
                     return "GAME_COMPLETE"
                 else:
                     print("\nYou wake up on the floor of the lobby room...")
