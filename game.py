@@ -46,13 +46,14 @@ def load_character(filename="character_save.json"):
         return make_character()
 
 
-def make_board(rows, columns):
+def make_board(rows, columns, floor_number):
     """
-    Create a game board.
+    Create a game board with themed rooms based on floor number.
 
     Creates a game board represented as a dictionary with randomly assigned rooms.
     Ensures there is exactly one shop in the game.
 
+    :param floor_number:
     :param rows: The number of rows in the game board.
     :precondition: rows must be a positive integer greater than 0.
     :param columns: The number of columns in the game board.
@@ -62,9 +63,16 @@ def make_board(rows, columns):
     :return: A dictionary representing the game board.
     """
     emptydict = {}
-    roomlist = ["Empty Room", "Sleepy Room", "Grassland Room"]
+
+    floor_rooms = {
+        1: ["Empty Room", "Dusty Room", "Dirty Room", "Dark Room", "Cobweb Room"],  # Dungeon theme
+        2: ["Grassland Room", "Forest Room", "Jungle Room", "Nest Room", "Den Room"],  # Animal kingdom theme
+        3: ["Dojo Room", "Garden Room", "Temple Room", "Shrine Room", "Palace Room"]   # Japan theme
+    }
+
+    roomlist = floor_rooms.get(floor_number)
     
-    # First, fill the board with random rooms (excluding shop)
+    # Fill the board with random themed rooms
     for index in range(rows):
         for windex in range(columns):
             emptydict[(index, windex)] = random.choice(roomlist)
@@ -178,12 +186,32 @@ def draw_map(board, character, rows, columns):
     """
 
     room_symbols = {
-        "Empty Room": " ", 
-        "Sleepy Room": "z", 
-        "Grassland Room": "^", 
-        "Shop": "S", 
+        # Floor 1 - Dungeon theme
+        "Empty Room": " ",
+        "Dusty Room": "d",
+        "Dirty Room": "~",
+        "Dark Room": "#",
+        "Cobweb Room": "w",
+        
+        # Floor 2 - Animal kingdom theme
+        "Grassland Room": "^",
+        "Forest Room": "f",
+        "Jungle Room": "j",
+        "Nest Room": "n",
+        "Den Room": "d",
+        
+        # Floor 3 - Japan theme
+        "Dojo Room": "d",
+        "Garden Room": "g",
+        "Temple Room": "t",
+        "Shrine Room": "s",
+        "Palace Room": "p",
+        
+        # Special rooms
+        "Shop": "S",
         "Portal Room": "O",
-        "Upgrade Room": "U"
+        "Upgrade Room": "U",
+        "Old Man Room": "M"
     }
 
     print("+" + ("-" * 3 + "+") * columns)
@@ -864,7 +892,7 @@ def game():
     """
     rows = 5
     columns = 5
-    board = make_board(rows, columns)
+    board = make_board(rows, columns, 1)
     current_enemy_cycle = None  # Initialize at start
     
     # Ask user if they want to start a new game or load an existing one
@@ -902,7 +930,8 @@ def game():
                 achievedgoal = True
                 continue
             elif result == "NEXT_FLOOR":
-                board = make_board(rows, columns)
+                current_floor = character["Floors Completed"] + 1
+                board = make_board(rows, columns, current_floor)
                 current_enemy_cycle = None
                 continue
             elif result:
