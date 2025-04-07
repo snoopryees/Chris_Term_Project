@@ -1,7 +1,85 @@
 import sys
 from character import save_character, make_boss
-from game import draw_map, dialogue, handle_inventory, handle_shopping, handle_upgrades
 from combat import handle_boss_battle
+
+def dialogue(character):
+    speeches = [
+        "Hello adventurer welcome to the dungeon! You can start by entering the portal and trying to fight through these challenges.",
+        "Don't worry about dying, you will wake up back here every time you die and you can upgrade your skills or purchase potions.",
+        "Good luck adventurer!"
+    ]
+
+    if 'dialogue_count' not in character:
+        character['dialogue_count'] = 0
+
+    if character['dialogue_count'] == 0:
+        print(f"He says: {speeches[0]}")
+    elif character['dialogue_count'] == 1:
+        print(f"He says: {speeches[1]}")
+    else:
+        print(f"He says: {speeches[2]}")
+
+    character['dialogue_count'] += 1
+
+
+def draw_map(board, character, rows, columns):
+    """
+    Draw the game map with ASCII art showing the character's position and room symbols.
+
+    :param board: A dictionary representing the game board
+    :param character: A dictionary representing the character with X and Y coordinates
+    :param rows: Number of rows in the board
+    :param columns: Number of columns in the board
+    :precondition: All parameters must be valid and consistent with each other
+    :postcondition: Prints an ASCII representation of the map with the character's position
+    :return: None
+    """
+
+    room_symbols = {
+        # Floor 1 - Dungeon theme
+        "Empty Room": " ",
+        "Dusty Room": "d",
+        "Dirty Room": "~",
+        "Dark Room": "#",
+        "Cobweb Room": "w",
+
+        # Floor 2 - Animal kingdom theme
+        "Grassland Room": "^",
+        "Forest Room": "f",
+        "Jungle Room": "j",
+        "Nest Room": "n",
+        "Den Room": "d",
+
+        # Floor 3 - Japan theme
+        "Dojo Room": "d",
+        "Garden Room": "g",
+        "Temple Room": "t",
+        "Shrine Room": "s",
+        "Palace Room": "p",
+
+        # Special rooms
+        "Shop": "S",
+        "Portal Room": "O",
+        "Upgrade Room": "U",
+        "Old Man Room": "M"
+    }
+
+    print("+" + ("-" * 3 + "+") * columns)
+
+    for y in range(rows - 1, -1, -1):
+        room_line = "|"
+        for x in range(columns):
+            room = board[(x, y)]
+            symbol = room_symbols[room]
+
+            if character["X-coordinate"] == x and character["Y-coordinate"] == y:
+                room_display = f"*{symbol}*"
+            else:
+                room_display = f" {symbol} "
+
+            room_line += room_display + "|"
+        print(room_line)
+        print("+" + ("-" * 3 + "+") * columns)
 
 
 def getuserchoice():
@@ -72,6 +150,178 @@ def validatemove(board, character, direction):
             return False
 
     return True
+
+
+def handle_inventory(character):
+    print("\nCurrent inventory:")
+    if not character["Inventory"]:
+        print("Your inventory is empty")
+        return character
+
+    # Show inventory
+    potion_names = {
+        "small_pot": "Small Potion (Heals 20 HP)",
+        "medium_pot": "Medium Potion (Heals 50 HP)",
+        "large_pot": "Large Potion (Heals 100 HP)"
+    }
+
+    for item_id, quantity in character["Inventory"].items():
+        print(f"- {potion_names[item_id]}: {quantity}")
+
+    print(f"\nCurrent HP: {character['Current HP']}/{character['Max-HP']}")
+    print("\nWhich potion would you like to use?")
+    print("1. Small Potion")
+    print("2. Medium Potion")
+    print("3. Large Potion")
+    print("4. Back")
+
+    choice = input("Enter your choice (1-4): ").strip()
+
+    if choice == "4":
+        return character
+
+    potion_values = {
+        "1": ("small_pot", 20),
+        "2": ("medium_pot", 50),
+        "3": ("large_pot", 100)
+    }
+
+    if choice in potion_values:
+        pot_id, heal_amount = potion_values[choice]
+        if character["Inventory"].get(pot_id, 0) > 0:
+            character["Current HP"] = min(character["Max-HP"], character["Current HP"] + heal_amount)
+            character["Inventory"][pot_id] -= 1
+            if character["Inventory"][pot_id] == 0:
+                del character["Inventory"][pot_id]
+            print(f"\nUsed a potion! Current HP: {character['Current HP']}/{character['Max-HP']}")
+        else:
+            print("\nYou don't have any of that potion!")
+    else:
+        print("\nInvalid choice!")
+
+    return character
+
+
+def handle_upgrades(character):
+    """
+    Handle the upgrade system where players can spend experience points.
+
+    Available Upgrades:
+    - Max HP (+20 HP) - Cost: 50 exp
+    - Attack Power (+5 ATK) - Cost: 75 exp
+
+    :param character: The character dictionary
+    :return: Updated character dictionary
+    """
+    while True:
+        print(f"\nWelcome to the Upgrade Room!")
+        print(f"Your current stats:")
+        print(f"Max HP: {character['Max-HP']}")
+        print(f"Attack Power: {character['Attack Pwr']}")
+        print(f"Available Experience: {character['Exp']}")
+
+        print("""
+Available Upgrades:
+------------------
+1. Increase Max HP (+20) - Cost: 50 exp
+2. Increase Attack Power (+5) - Cost: 75 exp
+3. Exit
+""")
+
+        choice = input("Enter your choice (1-3): ").strip()
+
+        if choice == "1":
+            if character["Exp"] >= 50:
+                character["Max-HP"] += 20
+                character["Current HP"] += 20
+                character["Exp"] -= 50
+                print(f"\nMax HP increased! New Max HP: {character['Max-HP']}")
+                print(f"Current HP increased to: {character['Current HP']}")
+            else:
+                print("\nNot enough experience points!")
+
+        elif choice == "2":
+            if character["Exp"] >= 75:
+                character["Attack Pwr"] += 5
+                character["Exp"] -= 75
+                print(f"\nAttack Power increased! New Attack Power: {character['Attack Pwr']}")
+            else:
+                print("\nNot enough experience points!")
+
+        elif choice == "3":
+            print("\nCome back when you have more experience!")
+            break
+        else:
+            print("\nInvalid choice!")
+
+        print(f"\nRemaining experience: {character['Exp']}")
+
+    return character
+
+
+def handle_shopping(character):
+    # Ensure inventory is a dictionary
+    if not isinstance(character.get("Inventory"), dict):
+        character["Inventory"] = {}
+
+    shop_items = {
+        "small_pot": {"name": "Small Potion", "price": 10, "description": "Restores 20 HP"},
+        "medium_pot": {"name": "Medium Potion", "price": 25, "description": "Restores 50 HP"},
+        "large_pot": {"name": "Large Potion", "price": 50, "description": "Restores 100 HP"}
+    }
+
+    while True:
+        print("\nWelcome to the Shop!")
+        print(f"Your current money: ${character['Money']}")
+        print("\nAvailable items:")
+        for item_id, item in shop_items.items():
+            print(f"{item['name']} - ${item['price']} - {item['description']}")
+
+        print("\nWhat would you like to buy?")
+        print("1. Small Potion ($10)")
+        print("2. Medium Potion ($25)")
+        print("3. Large Potion ($50)")
+        print("4. Exit shop")
+
+        choice = input("\nEnter your choice (1-4): ").strip()
+
+        if choice == "1":
+            if character["Money"] >= 10:
+                character["Money"] -= 10
+                character["Inventory"]["small_pot"] = character["Inventory"].get("small_pot", 0) + 1
+                print("You bought a Small Potion!")
+            else:
+                print("Not enough money!")
+        elif choice == "2":
+            if character["Money"] >= 25:
+                character["Money"] -= 25
+                character["Inventory"]["medium_pot"] = character["Inventory"].get("medium_pot", 0) + 1
+                print("You bought a Medium Potion!")
+            else:
+                print("Not enough money!")
+        elif choice == "3":
+            if character["Money"] >= 50:
+                character["Money"] -= 50
+                character["Inventory"]["large_pot"] = character["Inventory"].get("large_pot", 0) + 1
+                print("You bought a Large Potion!")
+            else:
+                print("Not enough money!")
+        elif choice == "4":
+            print("Thanks for shopping!")
+            break
+        else:
+            print("Invalid choice!")
+
+        print("\nCurrent inventory:")
+        if character["Inventory"]:
+            for item_id, quantity in character["Inventory"].items():
+                item_name = shop_items[item_id]["name"] if item_id in shop_items else item_id
+                print(f"- {item_name}: {quantity}")
+        else:
+            print("Your inventory is empty")
+        print(f"Remaining money: ${character['Money']}")
+
+    return character
 
 
 def check_nondirection_inputs(user_input, character, board):
