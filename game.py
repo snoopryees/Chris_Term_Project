@@ -838,6 +838,20 @@ def place_portal(board, rows, columns):
     return board
 
 
+def dialogue():
+    speeches = ['a', 'b', 'c']
+    last_dialogue = speeches[-1]
+
+    for speech in cycle(speeches):
+        print(speech)
+        if speech == speeches[-1]:
+            break
+
+    while True:
+        print(last_dialogue)
+
+
+
 def game():
     """
     Drives the game
