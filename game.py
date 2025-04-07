@@ -528,6 +528,41 @@ Input 'item' to view and use items
     return False
 
 
+def place_portal(board, rows, columns):
+    """
+    Place a portal in the middle of the dungeon floor.
+
+    :param board: A dictionary representing the game board
+    :param rows: Number of rows in the board
+    :param columns: Number of columns in the board
+    :return: Updated board with portal placed in the middle
+    """
+    middle_x = rows // 2
+    middle_y = columns // 2
+    board[(middle_x, middle_y)] = "Portal Room"
+    return board
+
+
+def dialogue(character):
+    speeches = [
+        "Hello adventurer welcome to the dungeon! You can start by entering the portal and trying to fight through these challenges.",
+        "Don't worry about dying, you will wake up back here every time you die and you can upgrade your skills or purchase potions.",
+        "Good luck adventurer!"
+    ]
+
+    if 'dialogue_count' not in character:
+        character['dialogue_count'] = 0
+
+    if character['dialogue_count'] == 0:
+        print(f"He says: {speeches[0]}")
+    elif character['dialogue_count'] == 1:
+        print(f"He says: {speeches[1]}")
+    else:
+        print(f"He says: {speeches[2]}")
+
+    character['dialogue_count'] += 1
+
+
 def handle_portal_section(character):
     """
     Handle the portal section of the game.
@@ -554,41 +589,6 @@ def handle_portal_section(character):
                 print("Interact with the portal to enter the main game!")
         else:
             print("\nYou Bumped into a Wall, Try again.")
-
-
-def place_portal(board, rows, columns):
-    """
-    Place a portal in the middle of the dungeon floor.
-
-    :param board: A dictionary representing the game board
-    :param rows: Number of rows in the board
-    :param columns: Number of columns in the board
-    :return: Updated board with portal placed in the middle
-    """
-    middle_x = rows // 2
-    middle_y = columns // 2
-    board[(middle_x, middle_y)] = "Portal Room"
-    return board
-
-
-def dialogue(character):
-    speeches = [
-        "Hello adventurer welcome to the dungeon! You can start by entering the portal and trying to fight through these challenges.",
-        "Don't worry about dying, you will wake up back here every time you die and you can upgrade your skills or purchase potions.",
-        "Good luck adventurer!"
-    ]
-    
-    if 'dialogue_count' not in character:
-        character['dialogue_count'] = 0
-
-    if character['dialogue_count'] == 0:
-        print(f"He says: {speeches[0]}")
-    elif character['dialogue_count'] == 1:
-        print(f"He says: {speeches[1]}")
-    else:
-        print(f"He says: {speeches[2]}")
-    
-    character['dialogue_count'] += 1
 
 
 def game():
