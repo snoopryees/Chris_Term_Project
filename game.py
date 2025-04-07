@@ -702,7 +702,7 @@ def handle_boss_battle(character):
 ║                                        ║
 ╚════════════════════════════════════════╝
 """)
-    print(f"A bald man appears before you!")
+    print(f"The bald man appears before you!")
     print("\nPrepare for battle!")
 
     while boss["Current HP"] > 0:
@@ -872,7 +872,12 @@ def place_portal(board, rows, columns):
 
 
 def dialogue(character):
-    speeches = ['a', 'b', 'c']
+    speeches = [
+        "Hello adventurer welcome to the dungeon! You can start by entering the portal and trying to fight through these challenges.",
+        "Don't worry about dying, you will wake up back here every time you die and you can upgrade your skills or purchase potions.",
+        "Good luck adventurer!"
+    ]
+    
     if 'dialogue_count' not in character:
         character['dialogue_count'] = 0
 
@@ -882,7 +887,7 @@ def dialogue(character):
         print(f"He says: {speeches[1]}")
     else:
         print(f"He says: {speeches[2]}")
-
+    
     character['dialogue_count'] += 1
 
 
