@@ -154,36 +154,6 @@ def place_portal(board, rows, columns):
     return board
 
 
-def handle_portal_section(character):
-    """
-    Process player actions in the portal hub area.
-
-    :param character: Character dictionary containing stats and position
-    :precondition: character must be a valid character dictionary with required attributes
-    :postcondition: Update character state based on player actions in portal section when the character enters the portal into the main game
-    :return: Updated character dictionary
-    """
-    portal_board = make_portal_board()
-
-    while True:
-        describe_current_location(portal_board, character)
-        user_input = getuserchoice()
-
-        if check_nondirection_inputs(user_input, character, portal_board):
-            if character["Current Section"] == "Main Game":
-                return character
-            continue
-
-        validmove = validatemove(portal_board, character, user_input)
-        if validmove:
-            move_character(character, user_input)
-            if portal_board[(character["X-coordinate"], character["Y-coordinate"])] == "Portal Room":
-                print("\nYou've found the portal room!")
-                print("Interact with the portal to enter the main game!")
-        else:
-            print("\nYou Bumped into a Wall, Try again.")
-
-
 def game():
     """
     Drives the game
@@ -217,9 +187,31 @@ def game():
     # Main game loop
     while not achievedgoal:
         if character["Current Section"] == "Portal":
-            character = handle_portal_section(character)
+            # Portal section handling
+            portal_board = make_portal_board()
+
+            while True:
+                describe_current_location(portal_board, character)
+                user_input = getuserchoice()
+
+                if check_nondirection_inputs(user_input, character, portal_board):
+                    if character["Current Section"] == "Main Game":
+                        break  # Exit portal section
+                    continue
+
+                validmove = validatemove(portal_board, character, user_input)
+                if validmove:
+                    move_character(character, user_input)
+                    if portal_board[(character["X-coordinate"], character["Y-coordinate"])] == "Portal Room":
+                        print("\nYou've found the portal room!")
+                        print("Interact with the portal to enter the main game!")
+                else:
+                    print("\nYou Bumped into a Wall, Try again.")
+
             current_enemy_cycle = None
+
         elif character["Current Section"] == "Main Game":
+            # Rest of the main game logic remains unchanged
             describe_current_location(board, character)
             user_input = getuserchoice()
 
