@@ -229,12 +229,13 @@ def handle_upgrades(character):
     """
     Handle the upgrade system where players can spend experience points.
 
-    Available Upgrades:
-    - Max HP (+20 HP) - Cost: 50 exp
-    - Attack Power (+5 ATK) - Cost: 75 exp
+    Function that allows the player to spend their experience points to upgrade their character.
+    The function continues to prompt the player until they choose to exit the upgrade room.
 
-    :param character: The character dictionary
-    :return: Updated character dictionary
+    :param character: A dictionary representing the character
+    :precondition: character must contain valid numerical values for "Max-HP", "Current HP","Attack Pwr", and "Exp"
+    :postcondition: Modifies the character's stats based on the player's upgrade choices
+    :return: The updated character dictionary
     """
     while True:
         print(f"\nWelcome to the Upgrade Room!")
