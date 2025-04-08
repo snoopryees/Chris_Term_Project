@@ -96,10 +96,9 @@ def make_portal_board():
     :postcondition: Creates a dictionary representing the portal board with specific room placements
     :return: A dictionary representing the portal board with coordinates as keys and room types as values
     """
-    portal_board = {}
-    for x in range(5):
-        for y in range(5):
-            portal_board[(x, y)] = "Empty Room"
+    portal_board = {(x, y): "Empty Room" for x in range(5) for y in range(5)}
+    
+    # Special room placements
     portal_board[(2, 2)] = "Portal Room"
     portal_board[(0, 2)] = "Shop"
     portal_board[(4, 2)] = "Upgrade Room"
@@ -182,7 +181,7 @@ def game():
             current_enemy_cycle = None
 
         elif character["Current Section"] == "Main Game":
-            # Rest of the main game logic remains unchanged
+            # Dungeon section handling
             describe_current_location(board, character)
             user_input = getuserchoice()
 
