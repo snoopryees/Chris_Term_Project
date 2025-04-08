@@ -70,9 +70,19 @@ A text-based dungeon crawler roguelike game where players navigate through theme
 - Final boss battle
 
 ## Installation
-1. Ensure Python 3.x is installed
-2. Download all game files
-3. Run `python3 game.py` to start
+
+1. Ensure Python 3.x is installed on your system.
+2. Download or clone the repository containing all game files.
+3. You can run the game using either of the following methods:
+   - From the command line in the game directory:
+     ```
+     python3 game.py
+     ```
+   - Or directly in PyCharm:
+     - Open `game.py`
+     - Right-click anywhere in the file
+     - Select **Run 'main'** (or press `Shift+F10` if configured)
+
 
 ## Files Structure
 - `game.py`: Main game logic and board management
