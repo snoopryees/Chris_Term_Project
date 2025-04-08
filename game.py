@@ -22,7 +22,7 @@ from inputs import (
 )
 
 
-def make_board(rows, columns, floor_number):
+def make_board(rows: int, columns: int, floor_number: int) -> dict:
     """
     Create a game board with themed rooms based on floor number.
 
