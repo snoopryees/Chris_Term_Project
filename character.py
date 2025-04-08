@@ -86,8 +86,19 @@ def get_enemy_cycle(floor):
     """
     Get the appropriate enemy cycle based on floor number.
 
+    This function returns an iterator that cycles through a list of enemies specific to the floor number.
+
     :param floor: Current floor number (1-3)
-    :return: An iterator that cycles through the floor's enemies
+    :precondition: floor must be an integer between 1 and 3
+    :postcondition: Returns an iterator that cycles through the appropriate enemy list
+    :return: An iterator that cycles through the floor's enemies, each enemy being a dictionary with name, HP, Attack, Money and Exp
+    >>> enemy_cycle = get_enemy_cycle(1)
+    >>> next(enemy_cycle)
+    {'name': 'Slime', 'Current HP': 15, 'Attack Pwr': 8, 'Money': 8, 'Exp': 8}
+    >>> next(enemy_cycle)
+    {'name': 'Goblin', 'Current HP': 20, 'Attack Pwr': 10, 'Money': 10, 'Exp': 10}
+    >>> next(enemy_cycle)
+    {'name': 'Skeleton', 'Current HP': 25, 'Attack Pwr': 12, 'Money': 12, 'Exp': 12}
     """
     floor_enemies = {
         1: cycle([
