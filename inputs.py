@@ -361,12 +361,20 @@ def handle_shopping(character):
 
 def check_nondirection_inputs(user_input, character, board):
     """
-    Check and handle non-directional inputs like map, help, quit, and interact.
+    Check and handle non-directional inputs like map, help, quit, item, and interact.
 
-    :param user_input: The user's input command
-    :param character: The character dictionary
-    :param board: The game board dictionary
-    :return: True if a non-direction input was handled, False otherwise
+    This function handles commands unrelated to movement. Depending on the input and
+    game state, it may trigger actions such as showing the map, displaying help,
+    exiting the game, interacting with NPCs or locations, or using items.
+
+    :param user_input: a string command entered by the user
+    :precondition user_input: must be a lowercase string matching a valid command
+    :param character: a dictionary representing the player’s character
+    :precondition character: must contain keys like "Current Section", "X-coordinate", "Y-coordinate", etc.
+    :param board: a dictionary mapping (x, y) coordinates to room names
+    :precondition board: must contain valid coordinate keys and room name values
+    :postcondition: performs the side effect of interacting with the game state and returns True, False, "NEXT_FLOOR", or "GAME_COMPLETE"
+    :return: a boolean or string indicating whether a valid non-directional command was processed
     """
     if user_input == "map":
         rows = max(y for x, y in board.keys()) + 1
