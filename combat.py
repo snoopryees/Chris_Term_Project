@@ -9,7 +9,7 @@ def guessing_game(character, enemy):
     Play a guessing game with the user.
 
     This function prompts the user to play rock paper scissors. If the guess is incorrect,
-    the character takes damage HP. If the guess is correct, nothing happens.
+    the character takes damage HP. If the guess is correct, the enemy takes damage
 
     :param enemy: A dictionary representing the enemy, containing "Current HP" key and "Current Damage" key.
     :precondition: must be a dictionary with "Current HP" key and "Current Damage" key with integer values.
