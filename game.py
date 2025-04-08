@@ -86,35 +86,6 @@ def describe_current_location(board, character):
           f"and {character["Y-coordinate"]})")
 
 
-def check_achieved_goal(board, character):
-    """
-    Check if the character has achieved the goal.
-
-    A function that checks if the character's current coordinates match the last room in the game board,
-    indicating that the character has reached the goal.
-
-    :param board: A dictionary representing the game board, where keys are tuples of (row, column) indices and values
-                 are room types.
-    :precondition: board must be a dictionary with valid (row, column) keys and room type values.
-    :param character: A dictionary representing the character, containing "X-coordinate" and "Y-coordinate" keys.
-    :precondition: character must be a dictionary with "X-coordinate" and "Y-coordinate" keys.
-    :postcondition: The function determines if the character has reached the goal.
-    :return: True if the character has reached the goal, otherwise False.
-
-    >>> boardtest = {(0, 0): "Grassland Room", (0, 1): "Sleepy Room", (1, 0): "Empty Room", (1, 1): "Grassland Room"}
-    >>> charactertest = {"X-coordinate": 1, "Y-coordinate": 1}
-    >>> check_achieved_goal(boardtest, charactertest)
-    True
-    >>> charactertest = {"X-coordinate": 0, "Y-coordinate": 0}
-    >>> check_achieved_goal(boardtest, charactertest)
-    False
-    """
-    if (character["X-coordinate"], character["Y-coordinate"]) == list(board.keys())[-1]:
-        return True
-
-    return False
-
-
 def make_portal_board():
     """
     Create a preset portal board with specific room layouts.
