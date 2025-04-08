@@ -284,6 +284,17 @@ Available Upgrades:
 
 
 def handle_shopping(character):
+    """
+    Handle the shop system where players can buy potions using in-game money.
+
+    Function that allows the player to purchase healing items from a shop using their available money.
+    The function continues to prompt the player until they choose to exit the shop.
+
+    :param character: A dictionary representing the character
+    :precondition: character must contain a numerical "Money" value and optionally an "Inventory" dictionary
+    :postcondition: Deducts money and adds purchased items to the character's inventory
+    :return: The updated character dictionary
+    """
     # Ensure inventory is a dictionary
     if not isinstance(character.get("Inventory"), dict):
         character["Inventory"] = {}
