@@ -165,6 +165,17 @@ def validatemove(board, character, direction):
 
 
 def handle_inventory(character):
+    """
+    Handle the character's inventory and allow potion usage.
+
+    This function displays the current inventory of the character, shows potion options,
+    and allows the player to use a potion to heal. It updates the character's HP and inventory accordingly.
+
+    :param character: A dictionary representing the character, which must contain: "Inventory", "Current HP", "Max-HP" keys
+    :precondition: character must have valid "Inventory", "Current HP", and "Max-HP" keys with appropriate values
+    :postcondition: Updates the character's HP and inventory if a potion is used
+    :return: The updated character dictionary
+    """
     print("\nCurrent inventory:")
     if not character["Inventory"]:
         print("Your inventory is empty")
