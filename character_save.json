@@ -1,13 +1,16 @@
 {
       "X-coordinate": 0,
-      "Y-coordinate": 0,
+      "Y-coordinate": 3,
       "Current HP": 100,
       "Max-HP": 100,
       "Attack Pwr": 10,
       "Current Section": "Portal",
-      "Money": 0,
-      "Exp": 0,
-      "Inventory": {},
-      "Floors Completed": 0,
-      "Enemies Defeated": 0
+      "Money": 5,
+      "Exp": 30,
+      "Inventory": {
+            "medium_pot": 1
+      },
+      "Floors Completed": 1,
+      "Enemies Defeated": 0,
+      "dialogue_count": 11
 }
