@@ -53,6 +53,8 @@ def save_character(character, filename="character_save.json"):
     """
     with open(filename, 'w') as save_file:
         json.dump(character, save_file, indent=6)
+        # PyCharm warns: Expected type 'SupportsWrite[str]', got 'TextIO' instead.
+        # This is a false positive; 'TextIO' from open() in write mode is valid for json.dump().
     print(f"\nCharacter saved.")
 
 
