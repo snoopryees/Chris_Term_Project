@@ -34,14 +34,16 @@ class TestHandleUpgrades(TestCase):
         actual = handle_upgrades(character)
         self.assertEqual(expected, actual)
 
-    @patch('builtins.input', side_effect=['5'])
+    @patch('builtins.input', side_effect=['5', '3'])
     @patch('sys.stdout', new_callable=io.StringIO)
     def test_invalid_input_prints_message(self, mock_output, _):
         character = {'Max-HP': 100, 'Current HP': 100, 'Attack Pwr': 10, 'Exp': 100}
         handle_upgrades(character)
-        expected_output = "Invalid choice!"
+
         actual_output = mock_output.getvalue()
-        self.assertEqual(expected_output in actual_output, True) # Checks if invalid choice message in large print string
+        expected_output = "\nInvalid choice!"
+
+        self.assertEqual(expected_output in actual_output, True)  # Check if the message is part of the printed output
 
     @patch('builtins.input', side_effect=['3'])
     @patch('sys.stdout', new_callable=io.StringIO)
