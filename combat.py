@@ -54,11 +54,14 @@ def guessing_game(character, enemy):
 
 def handle_boss_battle(character, make_boss):
     """
-    Handle the final boss battle.
+    Handle the final boss battle sequence.
 
-    :param character: The character dictionary
-    :param make_boss: Function to create the boss character
-    :return: True if boss was defeated, False if player died
+    :param character: A dictionary representing the character with stats and inventory
+    :precondition: character must be a dictionary containing "Current HP", "Money", and "Exp" keys
+    :param make_boss: A function that creates and returns the boss dictionary
+    :precondition: make_boss must be a callable that returns a dictionary with boss stats
+    :postcondition: Updates character's HP, money, and experience based on battle outcome
+    :return: True if the boss was defeated, False if the player died
     """
     boss = make_boss()
     print("""
