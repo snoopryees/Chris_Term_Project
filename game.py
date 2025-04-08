@@ -86,15 +86,22 @@ def describe_current_location(board, character):
           f"and {character["Y-coordinate"]})")
 
 
-def make_portal_board():
+def make_portal_board() -> dict:
     """
     Create a preset portal board with specific room layouts.
 
-    Creates a 5x5 board with empty rooms and places special rooms: portal room in middle,
-    shop, upgrade room, and old man room in specific locations.
+    Creates a 5x5 board with empty rooms and places special rooms in specific locations:
+    - Portal Room in the center (2,2)
+    - Shop in the top middle (0,2)
+    - Upgrade Room in the bottom middle (4,2)
+    - Old Man Room in the top left area (0,1)
+    All other rooms are Empty Rooms.
 
     :postcondition: Creates a dictionary representing the portal board with specific room placements
     :return: A dictionary representing the portal board with coordinates as keys and room types as values
+
+    >>> make_portal_board()
+    {(0, 0): 'Empty Room', (0, 1): 'Old Man Room', (0, 2): 'Shop', (0, 3): 'Empty Room', (0, 4): 'Empty Room', (1, 0): 'Empty Room', (1, 1): 'Empty Room', (1, 2): 'Empty Room', (1, 3): 'Empty Room', (1, 4): 'Empty Room', (2, 0): 'Empty Room', (2, 1): 'Empty Room', (2, 2): 'Portal Room', (2, 3): 'Empty Room', (2, 4): 'Empty Room', (3, 0): 'Empty Room', (3, 1): 'Empty Room', (3, 2): 'Empty Room', (3, 3): 'Empty Room', (3, 4): 'Empty Room', (4, 0): 'Empty Room', (4, 1): 'Empty Room', (4, 2): 'Upgrade Room', (4, 3): 'Empty Room', (4, 4): 'Empty Room'}
     """
     portal_board = {(x, y): "Empty Room" for x in range(5) for y in range(5)}
     
