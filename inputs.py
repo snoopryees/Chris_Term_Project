@@ -93,7 +93,7 @@ def getuserchoice():
     enter a valid input
     :return: User inputted direction if input is 1 of the 4 cardinal directions or 'map', and 'help', and 'quit' if not, return None
     """
-    inputs = ["n", "s", "e", "w", "map", "help", "quit", "interact", "item"]
+    inputs = ["n", "s", "e", "w", "map", "help", "quit", "int", "item"]
     choice = input(
         "\nWhat would you like to do?\n").strip().lower()
     if choice in inputs:
@@ -351,7 +351,7 @@ Other
 Input 'map' to view the map
 Input 'quit' to save and exit
 Input 'help' to view this message again
-Input 'interact' to interact with objects
+Input 'int' to interact with the shop/upgrades/npcs
 Input 'item' to view and use items
 """)
         else:
@@ -365,7 +365,7 @@ Other
 Input 'map' to view the map
 Input 'quit' to save and exit
 Input 'help' to view this message again
-Input 'interact' to interact with objects or shop
+Input 'int' to interact with the shop/portal
 Input 'item' to view and use items
 """)
         return True
@@ -379,7 +379,7 @@ Input 'item' to view and use items
         handle_inventory(character)
         return True
 
-    if user_input == "interact":
+    if user_input == "int":
         current_room = board[(character["X-coordinate"], character["Y-coordinate"])]
         if current_room == "Old Man Room":
             print("\nYou talk to the Old Man...\n")
