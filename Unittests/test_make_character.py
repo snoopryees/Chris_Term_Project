@@ -1,5 +1,5 @@
 from unittest import TestCase
-from game import make_character
+from characters import make_character
 
 
 class TestMakeCharacter(TestCase):

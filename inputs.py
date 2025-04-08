@@ -1,5 +1,5 @@
 import sys
-from character import save_character, make_boss
+from characters import save_character, make_boss
 from combat import handle_boss_battle
 
 def dialogue(character):

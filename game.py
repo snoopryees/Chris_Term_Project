@@ -1,6 +1,6 @@
 import random
 
-from character import (
+from characters import (
     make_character, 
     save_character, 
     load_character, 

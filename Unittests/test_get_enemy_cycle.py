@@ -1,5 +1,5 @@
 from unittest import TestCase
-from character import get_enemy_cycle
+from characters import get_enemy_cycle
 
 
 class TestGetEnemyCycle(TestCase):

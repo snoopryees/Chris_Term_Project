@@ -1,6 +1,6 @@
 from unittest import TestCase
 
-from game import isalive
+from characters import isalive
 
 
 class TestIsAlive(TestCase):
