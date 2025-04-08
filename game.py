@@ -124,6 +124,10 @@ def place_portal(board, rows, columns):
     :precondition: rows and columns must be positive integers
     :postcondition: Updates the board with a portal room in the center
     :return: Updated board with portal placed in the middle
+
+    >>> test_board = {(0, 0): 'Empty Room', (0, 1): 'Empty Room', (0, 2): 'Shop', (1, 0): 'Empty Room', (1, 1): 'Empty Room', (1, 2): 'Empty Room', (2, 0): 'Empty Room', (2, 1): 'Empty Room', (2, 2): 'Empty Room'}
+    >>> place_portal(test_board, 3, 3)
+    {(0, 0): 'Empty Room', (0, 1): 'Empty Room', (0, 2): 'Shop', (1, 0): 'Empty Room', (1, 1): 'Portal Room', (1, 2): 'Empty Room', (2, 0): 'Empty Room', (2, 1): 'Empty Room', (2, 2): 'Empty Room'}
     """
     middle_x = rows // 2
     middle_y = columns // 2
