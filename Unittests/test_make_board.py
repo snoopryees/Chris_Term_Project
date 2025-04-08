@@ -3,7 +3,8 @@ from unittest.mock import patch
 from game import make_board
 
 
-class Test_Make_Board(TestCase):
+class Test_make_board(TestCase):
+
     @patch('random.choice', return_value="Empty Room")
     @patch('random.randint', return_value=0)
     def test_make_board_one_coordinate(self, _, __):
