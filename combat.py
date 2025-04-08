@@ -19,12 +19,21 @@ def guessing_game(character, enemy):
     :return: The updated character dictionary.
     """
     choices = ['rock', 'paper', 'scissors']
+    choice_map = {
+        'r': 'rock',
+        'p': 'paper',
+        's': 'scissors',
+        'rock': 'rock',
+        'paper': 'paper',
+        'scissors': 'scissors'
+    }
     winningpairs = [('rock', 'scissors'), ('scissors', 'paper'), ('paper', 'rock')]
     enemy_choice = random.choice(choices)
     print(enemy_choice)
-    player_choice = input("\nPick either 'rock', 'paper', 'scissors'\n").strip().lower()
+    player_input = input("\nPick either '(r)ock', '(p)aper', '(s)cissors'\n").strip().lower()
 
-    if player_choice in choices:
+    if player_input in choice_map:
+        player_choice = choice_map[player_input]
         pair = player_choice, enemy_choice
         if player_choice == enemy_choice:
             print("You tied against the enemy!\n")
