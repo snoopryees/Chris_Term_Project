@@ -3,6 +3,17 @@ from character import save_character, make_boss
 from combat import handle_boss_battle
 
 def dialogue(character):
+    """
+    Handle NPC dialogue with the Old Man, cycling through three different messages.
+
+    The Old Man has three messages that cycle in order, after the third message, it continues to repeat the good
+    luck message.
+
+    :param character: A dictionary containing character information including dialogue_count
+    :precondition: character must be a dictionary
+    :postcondition: Updates the character's dialogue_count and prints appropriate message
+    :return: The updated character dictionary with incremented dialogue_count
+    """
     speeches = [
         "Hello adventurer welcome to the dungeon! You can start by entering the portal and trying to fight through these challenges.",
         "Don't worry about dying, you will wake up back here every time you die and you can upgrade your skills or purchase potions.",
@@ -20,6 +31,7 @@ def dialogue(character):
         print(f"He says: {speeches[2]}")
 
     character['dialogue_count'] += 1
+    return character
 
 
 def draw_map(board, character, rows, columns):
