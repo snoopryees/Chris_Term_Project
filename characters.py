@@ -76,6 +76,7 @@ def load_character(filename="character_save.json"):
         character["X-coordinate"] = 0
         character["Y-coordinate"] = 0
         character["Current Section"] = "Portal"
+        character["Floors Completed"] = 0
         return character
     except FileNotFoundError:
         print("\nNo save file found. Creating new character.")
