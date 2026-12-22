@@ -4,10 +4,6 @@
 
 Nathan Hong
 
-## My student number:
-
-A01454880
-
 ## My GitHub name:
 
 snoopryees
